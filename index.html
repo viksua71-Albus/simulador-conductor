@@ -3212,7 +3212,7 @@ $("vozStop").onclick=()=>vozCancel();
 if(SS()){try{SS().addEventListener?SS().addEventListener("voiceschanged",vozFill):(SS().onvoiceschanged=vozFill);}catch(e){}}
 syncVozUI();setTimeout(vozFill,600);setTimeout(vozFill,2500);
 // ---------- Móvil (Android) y app instalable (PWA) ----------
-const APP_VER="32.0";
+const APP_VER="33.0";
 const MQ_MOB=window.matchMedia("(max-width:899px),(max-height:520px) and (pointer:coarse)");
 function isMob(){return MQ_MOB.matches;}
 // Márgenes al encuadrar la ruta: en PC la tarjeta está a la izquierda; en móvil, abajo (vertical) o a la izquierda (horizontal)
@@ -6307,6 +6307,652 @@ function syncV32UI(){if(!$("secV32"))return;const s=v32S();document.querySelecto
 {const _sy=typeof syncV31UI==="function"?syncV31UI:null;}
 
 window.V32={S:v32S,on:V32on,R:v32R,now:v32Now,inCat:v32InCat,townDe:v32TownDe,airPick:v32AirPick,staP:v32StaP,flight:v32Flight,tolls:v32Tolls,applyTolls:v32ApplyTolls,waitAmt:v32WaitAmt,waitMin:v32WaitMin,nearPu:v32NearPu,waiting:v32Waiting,street:v32Street,days:V32_DAYS,data:V32_DATA,cat:V32_CAT,src:V32_TOLL_SRC,ver:"32.0"};
+
+// ==================== v33: ligoteo y conversaciones: estilos de ligue, respuestas de ALBA con reacción del cliente, memoria de habituales, chistes/anécdotas/confesiones, clientes de fiesta de día y de noche (todo SIMULADO; sugerente, nunca explícito) ====================
+// ---------- v33 datos (1): estilos de ligue del cliente (todo SIMULADO, sugerente y nunca explícito). {o} = o/a según el cliente; {D} = nombre de la conductora ----------
+const V33_STY={
+ timido:{ic:"🙈",n:"tímido",nf:"tímida",w:22,q:[
+  "Eh… perdona, ¿te puedo decir una cosa? Bueno, no, nada… bueno, sí: que tienes una sonrisa muy bonita.",
+  "No suelo decir estas cosas, pero… me has caído muy bien.",
+  "Perdona si te miro mucho, es que… nada, que se me va la vista.",
+  "¿Te molesta si me siento delante? Así… hablamos mejor. Si quieres, ¿eh?",
+  "Uf, me estoy poniendo roj{o} solo de pensarlo… ¿tienes pareja?",
+  "Es la primera vez que me apetece que un viaje dure más.",
+  "Me da un poco de vergüenza, pero… ¿te puedo pedir a ti la próxima vez?",
+  "Perdona, no sé ni qué decir. Es que eres muy guapa.",
+  "Llevo todo el viaje pensando cómo decirte algo bonito y no me sale nada.",
+  "¿Te han dicho alguna vez que tienes una voz muy tranquila? A mí me relaja mucho.",
+  "Yo no ligo nunca, ¿eh? Pero contigo me están dando ganas…",
+  "Si me tiemblan las manos es por el frío. Bueno… y un poco por ti.",
+  "Me había preparado una frase y se me ha olvidado. Era algo de tus ojos.",
+  "¿Puedo decirte que me alegras el día sin que suene raro? Vale, ya está, ya lo he dicho.",
+  "Tengo una amiga que dice que soy muy cortad{o}. Y tiene razón… porque ahora mismo no sé qué decirte.",
+  "Perdona la pregunta, pero ¿siempre haces este turno? Por… por saberlo.",
+  "Me he puesto nervios{o}. Tú conduce, que yo ya me callo.",
+  "Me gusta mucho cómo hueles… digo, cómo huele el coche. Bueno, las dos cosas.",
+  "Si te digo que eres la conductora más guapa que me ha tocado, ¿me bajas aquí mismo?",
+  "No te lo creerás, pero he pedido este viaje tres veces hasta que me has tocado tú. Es broma… o no.",
+  "Ay, perdona, estaba mirándote y me he perdido en lo que decías.",
+  "Me cuesta mucho hablar con gente nueva, pero contigo es fácil.",
+  "¿Te puedo hacer un cumplido? Prometo que es corto: me encantas.",
+  "Tengo las mejillas ardiendo. Será la calefacción.",
+  "Si algún día te apetece un café… no, nada, olvídalo. Bueno, no lo olvides del todo.",
+  "Qué bien conduces. Y qué bien te queda el pelo así. Perdón, ya paro.",
+  "Yo es que soy muy de mirar y poco de hablar. Hoy estoy mirando bastante.",
+  "Ojalá tuviera la mitad de soltura que tú al volante… para decirte cosas.",
+  "Me llevo el mejor recuerdo de este viaje. Y no lo digo por el paisaje.",
+  "Perdona que me ría tanto, es que me pongo nervios{o} cuando alguien me gusta.",
+  "Si te escribo una reseña de cinco estrellas, ¿cuenta como declaración?",
+  "Me encantaría que el semáforo se quedara en rojo un rato más.",
+  "Tú eres de esas personas que alegran sin hacer nada, ¿sabes?",
+  "¿Puedo poner la música que te gusta a ti? Así sé un poco más de ti.",
+  "Eres muy simpática… y yo muy torpe diciendo estas cosas."],
+  r:{seguir:["Se pone colorad{o} hasta las orejas y sonríe: «¿De verdad? Vaya… me has alegrado la semana».","Se tapa la cara con las manos y se ríe: «Ay, no me digas eso que me lo creo».","Baja la mirada, sonríe y por fin se suelta: «Pues… a lo mejor sí te pido la próxima vez».","Se le escapa una risa nerviosa: «Uf, no me esperaba que me siguieras el juego».","«¿En serio? Vale… voy a fingir que estoy tranquil{o}». No para de sonreír."],
+   bromear:["Se ríe con ganas: «Vale, vale, me has pillado. Ya me callo… un poco».","«Jaja, qué mala eres. Pero me ha gustado». Se relaja y sigue charlando.","Se ríe tapándose la boca: «Me lo merezco, por cortad{o}»."],
+   cortar:["«Perdona, perdona, no quería incomodarte». Se queda calladito mirando por la ventanilla.","Se pone roj{o}: «Claro, estás trabajando… qué vergüenza». Te pide perdón dos veces.","«Vale, lo siento». Asiente y cambia de tema enseguida, muy educad{o}."]},
+  e:{seguir:[.14,2,.04],bromear:[.07,1,.02],cortar:[.02,-3,0]}},
+ descarado:{ic:"😏",n:"descarado",nf:"descarada",w:20,q:[
+  "Te lo voy a decir claro: eres lo mejor que me ha pasado hoy. Y llevo un día largo.",
+  "¿Tú siempre conduces así de bien o es que te miro yo con buenos ojos?",
+  "Si me das tu número, te prometo cinco estrellas para siempre.",
+  "Qué suerte la mía. Pido un coche y me toca la conductora más guapa de la ciudad.",
+  "Oye, ¿y a qué hora sales? Que yo hoy no tengo prisa.",
+  "Con esa sonrisa deberías cobrar suplemento.",
+  "Si esto fuera una película, ahora mismo te invitaba a cenar.",
+  "No me mires así por el retrovisor, que me pongo nervios{o}… o no.",
+  "Yo vengo a por un viaje y me llevo un flechazo. Menudo negocio.",
+  "¿Tienes pareja? No es por nada… bueno, sí es por algo.",
+  "Me da que este no va a ser el último viaje que hacemos juntos.",
+  "Tú y yo en una terraza con una caña. Piénsalo, que no te cuesta nada.",
+  "Vaya manera de coger las curvas. Me tienes enamorad{o} del volante.",
+  "Mira, yo soy de ir de frente: me gustas.",
+  "¿Haces viajes largos? Porque yo me iría contigo hasta Cádiz.",
+  "Ponte el cinturón de seguridad, que te voy a decir algo bonito: estás guapísima.",
+  "Pago yo el café. Y la cena. Y lo que haga falta.",
+  "Me han dicho que eres la mejor conductora de la zona. Se han quedado cortos.",
+  "Si me dejas en casa y no te pido el número, me lo voy a reprochar toda la vida.",
+  "Esa mirada tuya en el retrovisor debería estar prohibida.",
+  "¿Te puedo dar dos besos al bajar? De despedida, eh.",
+  "Yo no creo en el destino, pero que me hayas tocado tú me hace dudar.",
+  "Vas a tener que bajar la calefacción, que aquí ya hace calor por otra cosa.",
+  "Dime tu signo y te digo si somos compatibles. Spoiler: lo somos.",
+  "No he visto unos ojos así desde… no, no los he visto nunca.",
+  "¿Qué tengo que hacer para que me lleves otra vez? ¿Pedirlo por escrito?",
+  "Vengo de fiesta, pero lo mejor de la noche es este coche.",
+  "Si sonríes otra vez así, me bajo enamorad{o}.",
+  "¿Te dejo propina o te invito a algo? Elige tú.",
+  "Tengo un plan: tú acabas el turno y yo te espero con un café.",
+  "Vaya, vaya… y yo que iba a coger el metro.",
+  "A ti te dicen piropos todo el día, ¿no? Pues apúntate uno más: preciosa.",
+  "Te juro que no suelo ser así. Bueno, un poco sí.",
+  "Hoy me siento con suerte. ¿Te animas a comprobarlo con un café?",
+  "Deberían darte un premio. Y yo me ofrezco a entregártelo."],
+  r:{seguir:["Sonríe de oreja a oreja: «¡Lo sabía! Tú y yo tenemos química».","Se echa hacia delante, encantad{o}: «Así me gusta, con alegría». Sube el tono, siempre en broma.","«Ay, que me lo has puesto fácil… ¿entonces ese café?» Se ríe, con mucha confianza.","Te guiña un ojo por el retrovisor: «Esto se pone interesante»."],
+   bromear:["Se ríe a carcajadas: «¡Touché! Me gusta que tengas carácter».","«Vale, me lo he ganado», dice riéndose. «Pero no me rindo, ¿eh?»","«Jaja, eres rápida, ¿eh? Me encanta». Sigue el juego en tono de humor."],
+   cortar:{respeta:["Levanta las manos: «Vale, vale, tú mandas. Perdona, me he venido arriba».","«Entendido, jefa». Se ríe y cambia de tema, sin molestarse."],
+    molesta:["Resopla: «Uy, qué borde… solo era una broma». Se pone el móvil y no habla más.","«Bueno, tampoco hace falta ponerse así», murmura. Se queda algo picad{o}."]}},
+  e:{seguir:[.1,3,.04],bromear:[.06,1,.02],cortar:[-.04,-4,0]}},
+ romantico:{ic:"🌹",n:"romántico",nf:"romántica",w:16,q:[
+  "¿Sabes qué? Hay viajes que se recuerdan toda la vida. Creo que este va a ser uno.",
+  "Con esta luz de la ciudad estás preciosa, ¿te lo han dicho?",
+  "Si fuera poeta, te escribía algo ahora mismo. Como no lo soy, te lo digo: me encantas.",
+  "Me encantan las canciones de amor. ¿Pones una? Esta noche me apetece.",
+  "Creo en los encuentros por casualidad. Como este.",
+  "Si te invitara a ver el atardecer en un mirador, ¿vendrías?",
+  "Tienes una mirada que da paz. Ojalá todos los viajes fueran así.",
+  "Hace mucho que no conocía a alguien que me hiciera sentir tan a gusto.",
+  "Imagina: una cena tranquila, una vela, buena música… y tú contándome tu día.",
+  "Me gustaría saber qué sueñas cuando no estás al volante.",
+  "Cuando sonríes, la ciudad parece más bonita.",
+  "Yo soy de los de flores y cartas. ¿Tú eres de las que se dejan sorprender?",
+  "Es raro, pero siento que te conozco de antes.",
+  "Si alguna vez te apetece pasear por el centro de noche, me encantaría acompañarte.",
+  "Me quedo con este momento: tú, la radio y las luces de la calle.",
+  "Las cosas bonitas pasan sin avisar. Como que me toque una conductora como tú.",
+  "¿Crees en los flechazos? Porque yo, desde hace diez minutos, sí.",
+  "Me gustaría que este viaje no tuviera destino.",
+  "Ojalá pudiera invitarte a un café de esos que duran tres horas.",
+  "Hay gente que te alegra solo con estar. Tú eres de esa gente.",
+  "Si te regalo una rosa al bajar, ¿me la aceptas?",
+  "Tengo una debilidad por las personas que conducen de noche y sonríen así.",
+  "Me gustaría saber cuál es tu canción favorita. Para escucharla pensando en ti.",
+  "Cuando llegue a casa voy a pensar en este viaje. Te lo aviso.",
+  "Sé que es una tontería, pero me has hecho ilusión.",
+  "Me encantaría verte sin prisa, sin taxímetro y sin GPS.",
+  "Hay un mirador precioso en esta ciudad. Te llevaría allí a ver las luces.",
+  "Te lo digo con todo el respeto del mundo: eres preciosa.",
+  "Hoy pensaba que iba a ser un día gris y mira…",
+  "Si me das una oportunidad, te prometo un café y una conversación bonita."],
+  r:{seguir:["Suspira encantad{o}: «Lo sabía, eres especial». Te mira con una sonrisa tierna.","«Me acabas de alegrar la noche», dice muy bajito, mirando por la ventanilla con una sonrisa.","Se le iluminan los ojos: «Pues me guardo este viaje en el corazón». Sube la intensidad, con ternura."],
+   bromear:["Se ríe: «Vale, me has roto el corazón… pero con mucho estilo».","«Eres de las que se hacen las duras, ¿eh? Me gusta». Sonríe sin insistir.","Se lleva la mano al pecho, teatral: «¡Ay! Herid{o} de amor». Se ríe."],
+   cortar:["Asiente con una sonrisa triste: «Lo entiendo. Gracias por ser sincera».","«Perdona, me he dejado llevar», dice con educación. Se queda mirando las luces de la calle.","«Tienes razón, estás trabajando. Pero que conste que lo decía de verdad»."]},
+  e:{seguir:[.15,2,.05],bromear:[.05,0,.02],cortar:[-.01,-3,0]}},
+ torpe:{ic:"🤪",n:"torpe",nf:"torpe",w:16,q:[
+  "Oye, ¿tú crees en el amor a primera vista o paso otra vez por delante del coche? Ay, no, que estoy dentro.",
+  "¿Te duele? Lo de caerte del cielo, digo. Perdona, ha sonado mejor en mi cabeza.",
+  "Tienes unos ojos… unos ojos muy… de ojos. Bonitos. Eso.",
+  "¿Vienes mucho por aquí? Ah, claro, eres la conductora. Vaya pregunta.",
+  "Me he equivocado de frase. Quería decir que eres guapa y he dicho que el coche es bonito.",
+  "Si fueras un semáforo, siempre estarías en verde. Bueno, no sé si eso tiene sentido.",
+  "Perdona, ¿te puedo dar mi número? Espera, que no me lo sé de memoria.",
+  "Mi madre dice que soy muy maj{o}. Bueno, eso da igual: que me tienes nervios{o}.",
+  "¿Tú sabes qué hora es? Es la hora de decirte que me gustas. No, espera, que eso es muy cursi.",
+  "Te iba a decir un piropo pero me he puesto a mirar el GPS y se me ha ido.",
+  "Hoy me he puesto la camisa buena y todo. Bueno, eso no te interesa. ¿O sí?",
+  "Eres como la wifi: me conecto contigo enseguida. Uf, qué malo.",
+  "¿Te has fijado que tenemos el mismo gusto en música? Bueno, no sé qué música te gusta.",
+  "Tengo un chiste para ligar, pero se me ha olvidado el final.",
+  "Si te invito a un café, ¿me dejas que me tire el café encima? Es que me pasa siempre.",
+  "Llevo diez minutos pensando una frase bonita y solo se me ocurre: hola.",
+  "Perdona, ¿tú eres de aquí? Ah, que me lo has dicho al principio. No estaba atent{o}, estaba mirándote.",
+  "Me gustaría invitarte a cenar, pero solo sé hacer huevos fritos.",
+  "Mi horóscopo decía que hoy conocería a alguien especial. Y también que perdería las llaves. ¿Las has visto?",
+  "¿Puedo decirte guapa o eso ya no se lleva? Pues guapa. Perdón.",
+  "Si fuera más valiente, te pediría el número. Si fuera más list{o}, sabría cómo.",
+  "He intentado guiñarte un ojo por el retrovisor y creo que parecía que tenía algo en el ojo.",
+  "Tú conduces genial. Yo una vez aparqué encima de una rotonda. Bueno, eso no ayuda.",
+  "¿Sabes que me pareces…? No, espera, déjame empezar otra vez.",
+  "Me encantaría quedar contigo. Para tomar algo. O para pasear. O para lo que tú digas, que yo no sé."],
+  r:{seguir:["Se queda boquiabiert{o}: «¿En serio? ¿Me ha salido bien? ¡No me lo creo!» Se ríe feliz.","«¡Ay, que sí! ¡Que ha funcionado!», celebra. Luego se pone roj{o}.","Se le cae el móvil al suelo de la emoción: «Perdona, perdona… ¡qué bien!»"],
+   bromear:["Se ríe de sí mism{o}: «Vale, soy un desastre, pero un desastre simpático».","«Jaja, ya, ya lo sé, lo he hecho fatal». Se ríe contigo y el ambiente mejora.","«Lo apunto para la próxima: practicar delante del espejo», dice riéndose."],
+   cortar:["«Perdón, perdón, qué vergüenza». Se tapa la cara y se ríe nervios{o}.","«Ya decía yo que no me iba a salir», suspira. Y sigue muy educad{o}.","«Vale, me callo, que lo estoy empeorando». Cambia de tema enseguida."]},
+  e:{seguir:[.11,2,.03],bromear:[.09,1,.03],cortar:[.01,-3,0]}},
+ chulito:{ic:"😎",n:"chulito",nf:"chulita",w:10,q:[
+  "No es por presumir, pero yo a las chicas como tú las conquisto en dos semáforos.",
+  "¿Sabes cuánta gente me pide el número a mí? Pues hoy te lo ofrezco yo.",
+  "Yo tengo un coche mejor que este, pero me apetecía ver cómo conduces tú.",
+  "Normalmente no hablo con las conductoras, pero contigo haré una excepción.",
+  "Si quieres, te enseño mi casa en la playa. Tiene vistas, ¿eh?",
+  "Mírame bien, que no todos los días te toca alguien como yo.",
+  "Seguro que ningún cliente te ha dicho lo guapa que eres con tanta clase como yo.",
+  "Yo en el gimnasio levanto lo que haga falta. Si un día necesitas que te ayude a cambiar una rueda…",
+  "Tengo entradas VIP para un concierto. Si me lo pides bien, te llevo.",
+  "Te voy a dejar cinco estrellas, pero porque yo lo valgo.",
+  "¿Te has fijado en el reloj? Es caro. Como mis gustos. Por eso me gustas.",
+  "Venga, reconócelo: te alegras de que me haya tocado contigo.",
+  "Las mujeres como tú siempre acaban pidiéndome el número. Te ahorro el paso.",
+  "Mi ex decía que era irresistible. Tú dirás.",
+  "Si quieres saber lo que es una buena cita, ya sabes a quién preguntar.",
+  "Yo, una vez, me ligué a una modelo en un ascensor. Contigo voy a tardar menos.",
+  "Yo no persigo a nadie. Pero a ti te daría un par de vueltas a la manzana.",
+  "Te invito a mi restaurante favorito. Tienen lista de espera, pero a mí me conocen.",
+  "Si conducir fuera ligar, ya estaríamos en la segunda cita.",
+  "¿Te digo una cosa? Hoy estás de suerte. Me tienes a mí de cliente."],
+  r:{seguir:["Se recoloca la chaqueta muy satisfech{o}: «Lo sabía. Nadie se me resiste».","«¿Ves? Si es que tengo un don», dice, encantad{o} de conocerse. Sube el tono.","Sonríe, chulesc{o}: «Pues apunta mi número antes de que se arrepienta otra»."],
+   bromear:["Se queda descolocad{o} un segundo y luego se ríe: «Vale, me has ganado esta. Touché».","«Jaja, vaya, ¡tienes respuesta para todo!», dice con el ego un poco tocado, pero divertid{o}.","«Uy, qué lista. Me gusta que me lo pongan difícil»."],
+   cortar:{respeta:["«Bueno, bueno… tú te lo pierdes», dice riéndose, y deja el tema.","Se encoge de hombros: «Vale, como quieras. Pero el reloj sigue siendo caro». Se ríe."],
+    molesta:["Se le borra la sonrisa: «Pues tampoco eres para tanto». Se pone a mirar el móvil, molest{o}.","«Qué poco sentido del humor», murmura con el ego herido."]}},
+  e:{seguir:[.06,3,.02],bromear:[.04,1,.02],cortar:[-.08,-4,0]}},
+ gracioso:{ic:"🤡",n:"bromista",nf:"bromista",w:16,q:[
+  "¿Me haces precio de amigo? Es que acabamos de hacernos amigos. Bueno, eso quiero yo.",
+  "Si me llevas dando un rodeo, no me quejo. Así estoy más rato contigo.",
+  "Tengo un problema: el GPS dice que he llegado a mi destino, pero yo creo que mi destino eres tú.",
+  "¿Te puedo hacer una reseña? «Conductora: diez. Música: ocho. Sonrisa: me caso».",
+  "Oye, ¿esto tiene seguro de corazones rotos? Por si acaso.",
+  "Me han dicho que hay que ponerse el cinturón. Yo me lo pongo, pero de ti no me salva.",
+  "¿Eres de Google Maps? Porque me tienes perdid{o}.",
+  "Si fueras una multa, te pagaría con gusto. Bueno, con gusto tampoco.",
+  "Me encanta este coche. Huele a nuevo… y a que me voy a enamorar.",
+  "¿Cuánto me cobras por quedarme a vivir en el asiento de atrás?",
+  "Hoy he venido con mi mejor chiste y mi peor peinado. A ver cuál gana.",
+  "Si te cuento un chiste malo y te ríes, ¿me das tu número? Trato hecho.",
+  "Mi abuela dice que me busque una novia con carné de conducir. ¡Mira qué casualidad!",
+  "Te voy a dar una propina enorme: mi corazón. Y dos euros.",
+  "Si pones reguetón, me declaro. Si pones flamenco, me caso.",
+  "¿Te puedo pedir un viaje de vuelta? A tu corazón. Vale, ya paro.",
+  "¿Sabes que tienes cara de llamarte {D}? Ah, que lo pone en la app. Ya sabía yo.",
+  "Me han dicho que cobras por kilómetro. ¿Y por piropo?",
+  "Eres como el wifi del metro: todo el mundo te busca y no te encuentra nadie.",
+  "Atención, pregunta: ¿cenamos o cenamos?",
+  "Yo soy muy de pedir coche, pero hoy me ha tocado la lotería.",
+  "Dime la verdad: ¿has puesto la calefacción o soy yo, que me estoy derritiendo?",
+  "Esto es como un programa de citas, pero con cinturón de seguridad.",
+  "Voy a dejarte cinco estrellas y una sexta que me invento.",
+  "Si llegamos tarde, la culpa es tuya, por guapa."],
+  r:{seguir:["Se parte de risa: «¡Ole! Por fin alguien que me sigue el rollo». Sube el buen ambiente.","«¡Que me caso, que me caso!», bromea, y no para de reír.","«Esto ya es oficialmente el mejor viaje del año», dice entre risas."],
+   bromear:["Aplaude: «¡Pero qué rápida! Me has ganado en mi propio juego». Le encanta.","«¡Ja! Esa respuesta se merece una estrella extra», dice muert{o} de risa.","«Vale, eres más graciosa que yo. Me retiro… no, mentira, sigo»."],
+   cortar:["«Vale, vale, me pongo seri{o}. Ya está». Pero se le escapa una sonrisa.","«Entendido, modo silencio activado», bromea, y cambia de tema.","Se ríe: «Me lo merezco. Pero que conste que el chiste era bueno»."]},
+  e:{seguir:[.1,2,.03],bromear:[.12,1,.04],cortar:[.01,-2,0]}},
+ galante:{ic:"🎩",n:"galante",nf:"galante",w:10,minEdad:45,soloG:"m",q:[
+  "Permítame decirle, señorita, que es usted un encanto.",
+  "En mis tiempos, a una mujer como usted se le regalaban flores. Hoy le dejo cinco estrellas.",
+  "Si tuviera treinta años menos, la invitaba a bailar a una verbena.",
+  "Conduce usted con una elegancia que ya no se ve.",
+  "Qué gusto da viajar con una señorita tan educada y tan guapa.",
+  "Mi difunta mujer tenía esa misma sonrisa. Me ha alegrado el día.",
+  "Usted vale mucho, ¿eh? No deje que nadie le diga lo contrario.",
+  "Si me permite el atrevimiento, le diría que tiene unos ojos preciosos.",
+  "Antes se piropeaba con gracia. Déjeme intentarlo: ¡bendita sea la madre que la parió!",
+  "Me ha devuelto las ganas de arreglarme para salir.",
+  "Es usted como una canción de las de antes: de las que no se olvidan.",
+  "Si me acepta un café algún día, yo invito y le cuento batallitas.",
+  "Le diría muchas cosas bonitas, pero me conformo con darle las gracias por el viaje.",
+  "Usted debería salir en las revistas, no conduciendo a vejestorios como yo.",
+  "Qué buen gusto tiene la vida a veces: me ha tocado usted."],
+  r:{seguir:["Se le ilumina la cara: «Ay, hija, qué alegría me das». Sonríe todo el viaje.","«Me ha hecho usted muy feliz hoy», dice con una sonrisa enorme.","Se arregla el cuello de la camisa, coqueto: «Todavía tengo gracia, ¿eh?»"],
+   bromear:["Se ríe con ganas: «¡Qué salero tiene usted!»","«Jaja, me ha pillado. A mi edad ya solo me queda presumir», bromea.","«Usted es de las que no se dejan, ¿eh? Así me gusta»."],
+   cortar:["«Faltaría más, perdone usted el atrevimiento». Muy educado.","«Tiene usted toda la razón. Disculpe a este viejo charlatán».","Asiente con una sonrisa: «Es usted una profesional, eso me gusta»."]},
+  e:{seguir:[.13,1,.05],bromear:[.09,0,.04],cortar:[.03,-2,0]}}
+};
+// Respuestas de ALBA cuando un cliente intenta ligar (lo que dice ella según el botón)
+const V33_ALBA_R={
+ seguir:["¿Ah, sí? Pues me lo apunto, ¿eh?","Vaya… me has sacado una sonrisa.","Pues mira, tú tampoco estás nada mal.","Me lo dicen poco y me lo creo menos, pero gracias.","Uy, que me lo voy a creer…","Pues el viaje está siendo de los buenos, la verdad.","Me estás alegrando el turno, que lo sepas.","Ten cuidado, que me pongo colorada y tengo que conducir.","¿Siempre eres así de encantador{a} o solo hoy?","Vale, te concedo que lo has dicho muy bien.","Me gusta la gente que dice las cosas claras.","Pues ya somos dos los que estamos a gusto.","Bueno, bueno… sigue, que voy bien de tiempo.","Me lo guardo para cuando tenga un mal día.","No me hagas reír tanto, que tengo que mirar la carretera.","Pues que sepas que me has caído muy bien.","Mira por dónde, la noche se pone interesante.","Mmm, me lo pensaré… de momento, ponte el cinturón.","Eso díselo a mi retrovisor, que no deja de mirarte.","Qué peligro tienes, ¿eh?","Me encanta tu forma de verlo.","Si sigues así, te pongo la música que me gusta a mí.","Pues a mí también me está gustando el viaje.","No suelo hacer caso a los clientes… pero contigo hago una excepción.","Vaya, vaya… me has pillado de buen humor.","Te lo acepto, pero solo porque lo dices con gracia.","Tú sí que sabes alegrarle el día a una conductora.","A lo mejor te pido yo la próxima vez.","Para, para, que me lo creo.","Me has ganado con esa sonrisa.","Pues mira, me apunto el cumplido.","Tranquil{o}, que este viaje lo recuerdo.","Ay, qué cosas dices… pero sigue.","Me gusta tu estilo, la verdad.","Lo dejamos en tablas: tú me haces reír y yo te llevo a casa."],
+ bromear:["¿Eso se lo dices a todas las conductoras?","Muy bonito, pero el taxímetro sigue corriendo.","Te advierto que el piropo no hace descuento.","Ya, ya… y luego me pones tres estrellas.","¿Has ensayado eso en casa? Se nota.","Cuidado, que este coche tiene detector de ligones.","Mira, si te portas bien, te dejo elegir la música. Eso es todo.","Me lo apunto en la libreta de frases de la semana. Vas en tercer lugar.","Mi retrovisor ha visto de todo, ¿eh? Y no eres lo peor que ha visto.","Eso suena a frase de película… de las malas.","Lo siento, solo acepto pagos con tarjeta, no con piropos.","¿Y ese entusiasmo? ¿Te han echado algo en el café?","Pues el GPS dice que vamos a tu casa, no al altar.","Te concedo un punto por intentarlo.","Vale, {Romeo}, ahora toca girar a la derecha.","Uy, cuidado, que me lo creo y te cobro el doble.","Tú sigue así y llegas a casa más content{o} que unas pascuas.","Si te portas bien, te dejo la ventanilla bajada.","¿Me lo dices porque quieres cinco estrellas tú también?","Eso díselo a mi jefe, a ver si me sube el sueldo.","Me han dicho cosas peores… y mejores también.","Muy bien, pero eso no adelanta el semáforo.","Venga, que te veo venir desde la recogida.","Si me lo dices otra vez, pongo música de verbena.","Para ligar conmigo hay que pasar la ITV primero.","Mi madre me advirtió de los clientes como tú.","Encantadora, sí… pero también cobro la espera.","Tranquil{o}, que esto queda entre nosotros y el GPS.","¿Y ahora me vas a pedir que pare en un cajero?","Lo dejo en el libro de reclamaciones… de piropos.","Si fuera por cumplidos, ya me habría jubilado.","Tú haces esto en todos los viajes, ¿verdad?","Mira la carretera, que yo miro el retrovisor."],
+ cortar:["Gracias, de verdad, pero estoy trabajando.","Te lo agradezco, pero prefiero que sigamos con el viaje tranquilos.","Eres muy amable, pero no mezclo trabajo y otras cosas.","Mejor lo dejamos aquí, ¿vale? Gracias igualmente.","Gracias por el cumplido, pero vamos a hablar de otra cosa.","Te lo digo con cariño: aquí solo soy tu conductora.","Muy amable, pero tengo pareja.","Prefiero que no, gracias. ¿Te pongo la radio?","Me halaga, pero estoy concentrada en la carretera.","No, gracias. Vamos a centrarnos en llegar bien.","Gracias, pero no me siento cómoda con este tema.","Eres simpátic{o}, pero no, de verdad.","Te pido un poco de respeto, por favor.","Gracias, pero prefiero mantener las cosas profesionales.","Mejor cambiamos de tema, ¿te parece?","Lo dejamos en un viaje agradable y ya, ¿vale?","No es el momento, gracias.","Muy bonito, pero me lo guardo para mí. Sigamos.","Estoy de servicio, así que mejor no.","Te agradezco la sinceridad, pero no."]
+};
+
+// ---------- v33 datos (2): frases de ALBA para ligar (botón «Intentar ligar»), más frases intensas de clientes y de gente en la calle ----------
+const V33_LIGL=["Oye, que sepas que eres el mejor viaje de la noche.","¿Siempre hueles tan bien o es por mí?","Con esa sonrisa deberías pedir coche más a menudo.","Me está gustando tanto el viaje que voy a coger el camino largo… es broma. ¿O no?","¿Sabes que tienes una voz muy bonita?","Si todos los clientes fueran como tú, haría turnos dobles.","Me has alegrado la jornada, que lo sepas.","Te miro por el retrovisor y me distraigo. Y eso no puede ser.","¿Tienes pareja o puedo seguir sonriéndote?","Qué bien te queda esa chaqueta, ¿eh?","Oye, ¿tú siempre eres así de simpátic{o}?","Pues me da pena que te bajes ya.","A lo mejor te pido yo el número a ti.","Me encanta cómo te ríes.","Tienes cara de saber dónde se toma el mejor café de la ciudad. ¿Me lo enseñas un día?","Si me lo pides bien, la próxima vez vengo yo a buscarte.","Uy, me has pillado mirándote.","Me caes demasiado bien para ser un cliente.","¿Vienes mucho por esta zona? Por saber si me toca venir más.","Me gusta la gente que me hace reír en el coche.","No suelo decir esto a los clientes, pero eres un encanto.","Tienes una mirada que distrae, ¿eh?","Ponte cómod{o}, que el viaje contigo se me hace corto.","¿Te han dicho que te pareces a alguien famoso?","Vaya, hoy me ha tocado el premio gordo de clientes.","Si me dejas cinco estrellas, te dejo yo una sonrisa.","Me encanta tu acento. Sigue hablando, por favor.","¿Te pongo música romántica o te asustas?","Contigo da gusto conducir.","Qué buen gusto tienes con la ropa, ¿eh?","¿Me guardas el secreto? Eres mi cliente favorit{o} de hoy.","Si un día te apetece, me enseñas tu barrio.","Te queda muy bien esa sonrisa. No te la quites.","¿Y tú qué haces cuando no te lleva una conductora como yo?","Pues que sepas que me apetece tomar algo después del turno.","Me has caído tan bien que ni miro el GPS.","Oye, tienes unos ojos preciosos, ¿lo sabías?","¿Siempre eres tan interesante o hoy te has esforzado?","No me lo tengas en cuenta, pero me gustas.","Ya verás como coincidimos otra vez.","¿Te digo algo? Este viaje me lo apunto como de los buenos.","Me encantaría saber más de ti… pero hemos llegado casi.","¿Te importa si te digo que estás muy guap{o}?","¿Sabes que se nota cuando alguien es buena persona? Tú lo eres.","Me ha encantado charlar contigo. Ojalá el semáforo dure más.","Si te portas bien, te pongo mi lista de canciones.","Tienes pinta de bailar muy bien.","Tú tienes peligro, ¿eh?","Qué raro, contigo no me molesta ni el tráfico.","Si vuelves a pedir, ojalá me toques otra vez.","¿Y esa sonrisa? Así no hay quien se concentre.","Me apetece invitarte a un café. Bueno, a que me invites tú.","Te advierto que se me da muy bien recordar caras bonitas.","No me digas que estás solter{o}, porque no me lo creo.","Pues tú también me has alegrado la noche.","Me encanta cuando un cliente me sigue la conversación así.","Si fuera por mí, te llevaba hasta la costa.","¿Tú bailas? Me ha dado esa impresión.","Hay clientes que se olvidan y otros que no. Tú eres de los que no.","Con ese perfume vas a romper corazones esta noche.","¿Te puedo decir algo sin que te rías? Me gustas.","Te diría más cosas bonitas, pero tengo que mirar la carretera.","¿Me recomiendas algún sitio para cenar? Y si vienes, mejor.","Esto de llevarte es lo mejor que me ha pasado en el turno.","Prometo no cobrarte los piropos.","Que conste que no se lo digo a todos: eres especial.","Me dan ganas de equivocarme de calle para que dure más.","Vale, lo reconozco: me encanta hablar contigo.","Si me sonríes así otra vez, me salto la salida.","¿Te han dicho que tienes una risa contagiosa?"];
+const V33_INT=[["Me encanta cómo dices mi nombre."],["Si sigues mirándome así por el retrovisor, me voy a poner nervios{o}."],["¿Te puedo confesar algo? Me gusta cómo conduces… y cómo te ríes."],["Estás haciendo que me olvide de a dónde iba."],["¿Te cuento un secreto? He pedido el coche más lejos para estar más rato contigo."],["Con esta luz estás guapísima, de verdad."],["Me da pena que el GPS diga que llegamos en cinco minutos."],["Uf, contigo hace calor en el coche, ¿eh?"],["¿Siempre hablas así de bonito o solo conmigo?"],["Si quedáramos, ¿adónde me llevarías tú?"],["Me gustaría saber cómo eres fuera del coche."],["Dime una cosa: ¿te gusta que te digan piropos o te molesta?"],["No sé qué tienes, pero me tienes enganchad{o} a la conversación."],["Te lo digo bajito: eres preciosa."],["¿Tú qué haces cuando acabas el turno? Por curiosidad, eh."],["Contigo me iría hasta el final de la línea."],["Me lo estoy pasando tan bien que no quiero bajarme."],["Tienes algo que no sé explicar."],["Si te pido otro viaje ahora mismo, ¿me vuelves a tocar?"],["Esta conversación se está poniendo interesante, ¿no crees?"],["¿Te digo una cosa? Me gustas desde que me has dicho hola."],["Eres de las que se recuerdan, ¿sabes?"],["Me estás haciendo sonreír como un{a} tont{o}."],["Que conste que no suelo ser tan lanzad{o}."],["Ojalá te volviera a tocar mañana."],["Con esa mirada debería estar prohibido conducir."],["Me encantaría invitarte a algo, aunque sea un café de máquina."],["Ya sé por qué la gente te pone cinco estrellas."],["¿Y si nos perdemos un poquito? Con el GPS, digo."],["No me mires así que me desconcentro yo, y eso que no conduzco."]];
+const V33_CALLE_LIG=["Perdona, guapa, ¿estás libre? Para tomar algo, digo.","Tenía que acercarme: llevo un rato mirándote desde la terraza.","¿Eres la conductora del coche más bonito de la calle o la más guapa? Las dos cosas, ¿no?","Oye, mis amigos dicen que no me atrevo a pedirte el número. ¿Les damos una lección?","Hola… solo quería decirte que tienes una sonrisa preciosa. Ya me voy.","¿Te apetece un café? Estoy aquí al lado.","Disculpa, ¿haces viajes al corazón? Vale, me ha quedado fatal.","Llevas aquí un rato, ¿esperas a alguien? Si no, te espero yo.","Te he visto aparcar y me he dicho: tengo que saludarla.","¿Me dejas tu Instagram? Prometo dar «me gusta» a todo."];
+
+// ---------- v33 datos (3): chistes, anécdotas y confesiones (simulados) con la reacción del cliente ----------
+// Cada historia: [texto, etiqueta corta para recordarla]
+const V33_HIST={
+ chiste:{ic:"😂",n:"un chiste",L:[
+  ["¿Sabes cuál es el colmo de una conductora? Que la dejen plantada en una parada.","de la conductora plantada"],
+  ["Van dos y se cae el del medio.","de los dos y el del medio"],
+  ["—Doctor, doctor, tengo complejo de feo. —Hombre, complejo, complejo… lo que tiene es mucho ojo.","del médico y el complejo de feo"],
+  ["¿Qué le dice un semáforo a otro? No me mires, que me estoy cambiando.","del semáforo que se cambia"],
+  ["—Mamá, en el colegio me llaman despistado. —Niño, tú no vives aquí.","del niño despistado"],
+  ["¿Por qué las focas miran siempre hacia arriba? ¡Porque ahí están los focos!","de las focas y los focos"],
+  ["—¿Cómo se dice pañuelo en japonés? —Saka-moko.","del pañuelo en japonés"],
+  ["Le dice un pez a otro: «¿Qué hace tu padre?». Y el otro: «Nada».","de los peces que nadan"],
+  ["—Camarero, ¿esta sopa lleva mosca? —No, señor, la mosca la lleva usted gratis.","del camarero y la mosca"],
+  ["¿Qué le dice una iguana a su hermana gemela? Somos iguanitas.","de las iguanas gemelas"],
+  ["—Papá, ¿qué se siente al tener un hijo tan guapo? —No sé, hijo, pregúntale a tu abuelo.","del hijo guapo y el abuelo"],
+  ["Estaba yo tan tranquilo en el GPS y me dice: «Recalculando». Y yo: «Pues como yo con mi vida».","del GPS que recalcula"],
+  ["¿Cuál es el café más peligroso del mundo? El ex-preso.","del café ex-preso"],
+  ["—¿Tienes wifi? —Sí. —¿Y cuál es la clave? —Tener dinero y pagarlo.","de la clave del wifi"],
+  ["¿Qué hace una abeja en el gimnasio? ¡Zum-ba!","de la abeja en el gimnasio"],
+  ["—¿Cuál es tu plato favorito y por qué? —Pues el hondo, porque cabe más comida.","del plato hondo"],
+  ["Me compré un coche eléctrico. Ahora en vez de echar gasolina, echo de menos el dinero.","del coche eléctrico"],
+  ["¿Por qué el libro de matemáticas está triste? Porque tiene muchos problemas.","del libro de matemáticas"],
+  ["—Cariño, ¿qué harías si me tocara la lotería? —Cogería la mitad y me iría. —Me han tocado diez euros. —Toma cinco y adiós.","de la lotería y los diez euros"],
+  ["¿Qué le dice el uno al diez? Para ser como yo, tienes que ser sincero.","del uno y el diez"],
+  ["Mi mujer me dijo que la llevara a algún sitio caro. La llevé a la gasolinera.","de la gasolinera cara"],
+  ["—Oye, ¿cuál es tu signo? —Prohibido aparcar.","del signo de prohibido aparcar"],
+  ["¿Sabes por qué los pájaros no usan Facebook? Porque ya tienen Twitter.","de los pájaros y las redes"],
+  ["—Doctor, me duele aquí, aquí y aquí. —Lo que tiene es el dedo roto.","del dedo roto"],
+  ["Había un perro tan vago, tan vago, que en vez de ladrar movía la cabeza para que lo oyeran los demás perros.","del perro vago"],
+  ["Dicen que el dinero no da la felicidad. Ya, pero llorar en un Mercedes es más cómodo que en el autobús.","de llorar en un Mercedes"],
+  ["¿Qué hace un mudo bailando? Una mudanza.","de la mudanza"],
+  ["—¿Qué haces? —Nada. —¿Y cuándo acabas? —No sé, no tengo prisa.","de no hacer nada"],
+  ["—Me he comprado un reloj que da la hora en voz alta. —¿Y qué tal? —Bien, pero a las tres de la mañana los vecinos no opinan lo mismo.","del reloj que habla"],
+  ["¿Por qué los esqueletos no pelean entre ellos? Porque no tienen agallas.","de los esqueletos sin agallas"],
+  ["Mi suegra dice que nunca la escucho. O algo así dijo.","de la suegra que no se escucha"],
+  ["—¿Sabes que ayer me caí de una escalera de diez metros? —¿Y no te hiciste nada? —No, me caí del primer escalón.","de la escalera de diez metros"],
+  ["¿Cuál es el animal más antiguo? La cebra, porque está en blanco y negro.","de la cebra en blanco y negro"],
+  ["—Cariño, he aparcado el coche. —¿Y dónde está? —En el taller, que se aparcó él solo contra una farola.","del coche contra la farola"],
+  ["Fui al médico y me dijo que tenía que dejar de salir de fiesta. Así que he cambiado de médico.","del médico y la fiesta"],
+  ["¿Qué le dice una impresora a otra? ¿Esa hoja es tuya o es impresión mía?","de las impresoras"],
+  ["Mi gimnasio tiene una oferta: si no vas, te cobran igual. Y eso hago, no ir.","del gimnasio que no se usa"],
+  ["—¿Tú crees en el amor a primera vista? —Hombre, ahorra mucho tiempo.","del amor a primera vista"],
+  ["Le dije a mi pareja que necesitaba espacio. Y me compró una tienda de campaña.","de la tienda de campaña"],
+  ["¿Por qué el tomate no toma café? Porque toma-te.","del tomate que toma té"]]},
+ anecdota:{ic:"📖",n:"una anécdota",L:[
+  ["Una vez me quedé dormid{o} en el tren y me desperté en la última parada, a cien kilómetros de casa. Volví en autobús de madrugada con un señor que no paró de cantar coplas.","la vez que se quedó dormid{o} en el tren"],
+  ["En la boda de mi prima se cayó la tarta entera al suelo. El novio dijo: «¡Que no se pierda!», y nos la comimos con cucharas de plástico.","la tarta de la boda de su prima"],
+  ["Fui a una entrevista de trabajo con la camisa al revés. Me cogieron igual. Dicen que por la naturalidad.","la entrevista con la camisa al revés"],
+  ["Una vez me encerré fuera de casa en pijama y tuve que pedir ayuda al vecino de enfrente, al que no conocía. Ahora somos muy amigos.","la vez que se quedó fuera en pijama"],
+  ["Me perdí en el Rastro de Madrid de pequeñ{o} y me encontraron comiendo churros con una señora que no conocía de nada.","cuando se perdió de pequeñ{o}"],
+  ["Hice un viaje a Asturias y un pastor me llevó en su tractor tres kilómetros porque se me había roto la bici. Me invitó a sidra y todo.","el pastor del tractor en Asturias"],
+  ["En el aeropuerto me confundieron con un actor y me pidieron fotos. Me hice como veinte antes de decir que no era yo.","cuando le confundieron con un actor"],
+  ["Mi perro se comió las llaves del coche. Literalmente. Tuvimos que esperar dos días… ya te imaginas.","el perro que se comió las llaves"],
+  ["Llegué a una cena de empresa disfrazad{o} porque pensaba que era de disfraces. No lo era.","la cena de empresa disfrazad{o}"],
+  ["Mi abuela se apuntó a clases de baile a los ochenta años y ahora tiene más vida social que yo.","la abuela que baila"],
+  ["En un concierto, el cantante me lanzó la púa y la cogí. Al día siguiente vi que se la había lanzado a otra persona y yo tenía un caramelo.","la púa del concierto que era un caramelo"],
+  ["Estuve una hora buscando las gafas y las llevaba puestas. Mi pareja todavía se ríe.","las gafas que llevaba puestas"],
+  ["Una vez hice paella para doce y se me olvidó el arroz. Comimos caldo con marisco y todos dijeron que estaba buenísimo.","la paella sin arroz"],
+  ["En Benidorm me tocó un viaje en un concurso de la radio. Fui con mi madre y acabamos ganando un concurso de karaoke.","el karaoke de Benidorm con su madre"],
+  ["Me subí a un autobús que no era y acabé en un pueblo precioso de la sierra. Ahora voy cada verano.","el autobús equivocado a la sierra"],
+  ["Mi vecino tiene un loro que imita el timbre. Llevo dos años abriendo la puerta para nada.","el loro que imita el timbre"],
+  ["Le pedí matrimonio a mi pareja en una noria y se paró arriba media hora por una avería. Dijo que sí para que la bajaran.","la pedida en la noria averiada"],
+  ["Me tocó cuidar a los gatos de una amiga y uno se escapó. Lo encontré en el tejado del vecino, comiendo jamón.","el gato del tejado comiendo jamón"],
+  ["En la mili, mi padre se perdió con un camión y acabó en Portugal. Todavía lo cuenta en las cenas.","el camión de su padre en Portugal"],
+  ["Aprendí a cocinar viendo vídeos y la primera vez quemé hasta el agua.","cuando quemó hasta el agua"],
+  ["Un día salí a correr, me perdí y volví en taxi. Mi reloj dice que hice veinte kilómetros.","cuando salió a correr y volvió en taxi"],
+  ["En Navidad mi tío se disfrazó de Papá Noel, se le cayó la barba y mi sobrino dijo: «¡Es el tío Paco con barba de mentira!».","el Papá Noel sin barba"],
+  ["Fui a un restaurante de lujo, pedí lo más barato y me trajeron una espuma en una cuchara. Luego me comí un bocadillo en la calle.","la espuma en la cuchara del restaurante de lujo"],
+  ["En Sevilla me pilló la Feria sin saberlo y acabé bailando sevillanas con desconocidos hasta las tantas.","la Feria de Sevilla por sorpresa"],
+  ["Una vez gané un jamón en una rifa del bar del barrio y lo llevé en el metro. Medio vagón me preguntó dónde se compraba.","el jamón en el metro"],
+  ["En un viaje a Galicia llovió siete días seguidos y el octavo, cuando nos íbamos, salió un sol espectacular.","la semana de lluvia en Galicia"],
+  ["En el instituto me caí del escenario en la función de fin de curso. Fue lo que más aplaudieron.","la caída del escenario en el instituto"],
+  ["Me equivoqué de grupo de WhatsApp y mandé a mis jefes un audio cantando. Me ascendieron al mes. No sé si por eso.","el audio cantando a sus jefes"],
+  ["Mi madre me llamó para decirme que había visto un ovni. Era un dron del vecino haciendo fotos de la urbanización.","el ovni que era un dron"],
+  ["Estuve en un concierto en el Wizink y, a la salida, el metro estaba tan lleno que hice amigos para toda la vida en el vagón.","los amigos del metro tras el concierto"]]},
+ confesion:{ic:"🤫",n:"una confesión",L:[
+  ["Te voy a confesar algo: llevo tres semanas diciendo en casa que voy al gimnasio y me voy a merendar churros.","lo de los churros en vez del gimnasio"],
+  ["¿Te cuento un secreto? Nunca he visto Titanic entera. Siempre me duermo antes de que choque.","que nunca ha visto Titanic entera"],
+  ["Confieso que hablo con mis plantas. Y creo que me hacen caso.","que habla con sus plantas"],
+  ["Te confieso que hoy he dicho en el trabajo que estaba enferm{o} y me he ido a la playa.","el día de playa haciéndose pasar por enferm{o}"],
+  ["Tengo que contárselo a alguien: me han ofrecido un trabajo en otra ciudad y no sé si aceptarlo.","la oferta de trabajo en otra ciudad"],
+  ["Te confieso que estoy enamorad{o} de alguien del trabajo y no me atrevo a decírselo.","que está enamorad{o} de alguien del trabajo"],
+  ["Nunca se lo he dicho a nadie, pero me da miedo conducir. Por eso siempre pido coche.","que le da miedo conducir"],
+  ["Te confieso que me como el chocolate de mis hijos y luego digo que ha sido el perro.","el chocolate de sus hijos y el perro"],
+  ["Mi pareja cree que sé cocinar. Todo lo que le hago lo compro hecho en el súper de abajo.","que compra la comida hecha y dice que cocina"],
+  ["Confieso que he mirado tu perfil en la app antes de que llegaras. Me gustó tu foto.","que miró tu perfil en la app antes de llegar"],
+  ["Tengo una confesión: lloro con todos los anuncios de Navidad. Todos.","que llora con los anuncios de Navidad"],
+  ["Hoy he tenido una cita y ha salido fatal. Te lo cuento porque necesito reírme de algo.","su cita que salió fatal"],
+  ["Te confieso que voy a una boda y no me sé el nombre del novio.","que va a una boda sin saber el nombre del novio"],
+  ["Nunca he aprendido a nadar. Tengo cuarenta años y en la playa hago como que tomo el sol.","que no sabe nadar"],
+  ["Te confieso que canto en la ducha canciones de Rocío Jurado a pleno pulmón.","lo de cantar a Rocío Jurado en la ducha"],
+  ["Mi mayor secreto: me encantan las telenovelas turcas. Me sé los nombres de todos.","que le encantan las telenovelas turcas"],
+  ["Te lo confieso porque no te voy a volver a ver: he dejado a mi pareja esta mañana.","que dejó a su pareja esa mañana"],
+  ["Tengo que decirlo: he comprado un perro sin consultarlo en casa. Lo llevo a recoger ahora.","el perro que compró sin consultar"],
+  ["Confieso que me presenté a un casting de un concurso de la tele y me eligieron. Aún no lo sabe nadie.","el casting del concurso de la tele"],
+  ["Te confieso algo: me pongo muy nervios{o} con la gente guapa. Y ahora estoy muy nervios{o}.","que se pone nervios{o} con la gente guapa"],
+  ["Mi gran secreto: no tengo ni idea de vinos y siempre pido el segundo más barato para quedar bien.","lo del segundo vino más barato"],
+  ["Te confieso que hoy es mi cumpleaños y no se ha acordado nadie. Eres la primera persona a la que se lo digo.","que era su cumpleaños y nadie se acordó"],
+  ["Confieso que me he apuntado a clases de salsa para conocer gente. Y me encanta.","las clases de salsa"],
+  ["Tengo que contártelo: he ganado un poco de dinero en la lotería y no se lo he dicho a nadie todavía.","el premio de lotería secreto"],
+  ["Te confieso que llevo un mes hablando por una app con alguien y hoy por fin vamos a conocernos.","la primera cita con alguien de una app"],
+  ["Me da un poco de vergüenza, pero sigo durmiendo con un peluche de cuando era pequeñ{o}.","el peluche con el que duerme"],
+  ["Confieso que me he leído todos tus comentarios de cinco estrellas en la app. Quería comprobar si eran verdad.","que leyó tus reseñas en la app"],
+  ["Te lo digo en confianza: voy a pedirle matrimonio a mi pareja esta noche. Llevo el anillo en el bolsillo.","que iba a pedir matrimonio esa noche"]]}
+};
+// Reacciones de ALBA (botones) y respuesta del cliente: [id, botón, clase]
+const V33_HOPT={chiste:[["pos","😂 Reírte con ganas","ok"],["neg","😐 No te hace gracia","no"],["tema","🔄 Cambiar de tema","mid"]],
+ anecdota:[["pos","😮 Escuchar con interés y reírte","ok"],["neg","🙄 Poner cara de aburrimiento","no"],["tema","🔄 Cambiar de tema","mid"]],
+ confesion:[["pos","🤗 Escuchar con cariño y apoyarle","ok"],["neg","😬 «Eso no me lo tenías que contar»","no"],["tema","🔄 Cambiar de tema","mid"]]};
+const V33_HALBA={chiste:{pos:["¡Jajaja! Ay, para, que no veo la carretera.","¡Qué malo! Pero me he reído, ¿eh?","Jaja, ese me lo apunto para mis amigas.","¡Me muero! Cuéntame otro.","Jajaja, qué bueno. Hacía tiempo que no me reía así."],neg:["Mmm… no lo pillo.","Ese chiste es más viejo que el coche.","Ya… muy gracioso.","Jo, qué malo.","Ese no me ha hecho gracia, lo siento."],tema:["Muy bueno. Oye, ¿y tú a qué te dedicas?","Ja, ja. Bueno, ¿y qué tal el día?"]},
+ anecdota:{pos:["¡No me lo puedo creer! ¿Y qué pasó luego?","Jajaja, qué historia. Eso hay que contarlo en las cenas.","¡Qué fuerte! Me encanta.","Madre mía, lo que te pasa a ti no le pasa a nadie.","Ay, qué bonito. Y qué gracioso a la vez."],neg:["Ajá…","Ya, bueno… ¿te pongo la radio?","Mmm, vale.","Bueno, eso le pasa a cualquiera.","Ya me lo imagino, ya."],tema:["Qué cosas. Oye, ¿y qué planes tienes para el finde?","Vaya. Por cierto, ¿te molesta la música?"]},
+ confesion:{pos:["Tranquil{o}, queda entre tú y yo.","Gracias por contármelo. Seguro que sale bien.","Me parece muy bonito que lo digas.","Ánimo, que se nota que eres buena gente.","Ay, qué ternura. Cuenta conmigo para guardarlo."],neg:["Uf, eso no me lo tenías que contar.","Mejor guárdatelo, ¿eh?","Demasiada información para un viaje.","Vaya… no sé qué decirte.","Eso mejor cuéntaselo a un amigo."],tema:["Ya veo. Oye, ¿hace calor o pongo el aire?","Entiendo. ¿Y qué tal por el barrio?"]}};
+const V33_HRESP={
+ pos:{chiste:["Se ríe orgullos{o}: «¡Lo sabía! Tengo otro mejor para la próxima».","«¡Por fin alguien que se ríe con mis chistes!» Le cambia la cara.","Aplaude: «¡Ese es mi público!». Sigue contando cosas, muy content{o}.","«Me has alegrado el día riéndote así», dice con una sonrisa enorme."],
+  anecdota:["Se anima mucho: «¡Y eso no es todo!», y te cuenta otra.","«Qué gusto que me escuches así. En casa ya no me hacen caso», se ríe.","«Te lo juro, fue así», dice feliz de que te haya gustado."],
+  confesion:["Suspira aliviad{o}: «Gracias, de verdad. Necesitaba decírselo a alguien».","Se emociona un poco: «Eres un sol. Me has quitado un peso de encima».","Sonríe: «Me alegro de que me hayas tocado tú. Eres muy buena escuchando»."]},
+ neg:{respeta:["Se ríe sin molestarse: «Vale, vale, otro día lo cuento mejor».","«Ya, no es mi mejor momento», dice con humor, y cambia de tema.","Se encoge de hombros: «Bueno, a mí me hacía gracia». Sigue tan tranquil{o}."],
+  molesta:["Se queda seri{o}: «Pues vaya. Ya no te cuento nada más». Mira el móvil.","«Qué poco sentido del humor», murmura, algo molest{o}.","Se calla de golpe: «Vale, me callo». El ambiente se enfría un poco."]},
+ tema:["«Ah, vale», dice, y te sigue la conversación sin problema.","Sigue el nuevo tema de charla con naturalidad.","«Sí, sí, cuéntame», y se olvida de lo anterior."]};
+// Clientes habituales: cómo recuerdan lo de la última vez
+const V33_MEM={
+ chiste:{pos:["¡{D}! ¿Te acuerdas de mí? Te conté el chiste {tag}. Te reíste un montón. Hoy traigo otro mejor.","¡Hombre, otra vez tú! La otra vez te conté el chiste {tag} y casi nos salimos de la carretera de la risa."],neg:["¡Hola otra vez! Ya sé que la última vez no te hizo gracia mi chiste… hoy he venido con material nuevo.","Oye, ¿te acuerdas? La otra vez te conté el chiste {tag} y pusiste una cara… Esta vez vengo preparad{o}."]},
+ anecdota:{pos:["¡Qué casualidad! ¿Te acuerdas de la historia que te conté la última vez? Pues tiene segunda parte…","¡{D}! Te acordarás de mí: la otra vez te conté una anécdota y te reíste muchísimo. Pues ha pasado algo nuevo…"],neg:["Hola… creo que la última vez te aburrí con mi historia. Hoy prometo ser más breve.","¿Te acuerdas de mí? El pesad{o} de la historia larga. Hoy vengo más calladit{o}, lo prometo."]},
+ confesion:{pos:["¡{D}! Tenía ganas de que me tocaras otra vez. ¿Te acuerdas de lo que te confesé? Pues ya te cuento cómo ha ido.","Oye, gracias por lo de la otra vez. Lo que te confesé… al final salió bien, en parte gracias a ti."],neg:["Hola… la otra vez te conté algo personal y creo que te incomodé. Perdona.","¿Te acuerdas de lo que te confesé? Ya sé que no te gustó que te lo contara, pero quería decirte que todo está bien."]},
+ ligue:{seguir:["¡{D}! Me acuerdo de la última vez… lo pasamos muy bien charlando, ¿eh? Hoy me he puesto guap{o} por si me tocabas tú.","¡Qué suerte! La otra vez me seguiste el juego y llevo días sonriendo. ¿Sigue en pie lo de ese café?"],bromear:["¡Otra vez tú! La última vez me tumbaste con aquella respuesta. Hoy vengo con frases mejores.","Hola, {D}. Me acuerdo de que la otra vez te reíste de mi piropo. Hoy traigo uno ensayado."],cortar:["Hola, {D}. Tranquila, que la última vez ya me quedó claro. Hoy vengo en plan formal.","Oye, perdona por lo de la otra vez, me pasé un poco. Hoy, viaje tranquilo."]},
+ tema:{x:["¡Hola, {D}! La otra vez estuvimos hablando de {tag}. ¿Sabes que me quedé pensando en lo que dijiste?","¡Hombre! Tú eres la que me habló de {tag}. Le hice caso, ¿eh?","¡{D}! Me acuerdo de ti: hablamos de {tag}. ¿Seguimos donde lo dejamos?"]}};
+const V33_MEMOPT=[["si","😊 «¡Claro que me acuerdo!»","ok"],["nocae","🤔 «Uy, perdona, no caigo»","mid"],["corta","✋ Saludar y seguir conduciendo","no"]];
+const V33_MEMRESP={si:["Se pone muy content{o}: «¡Sabía que te acordarías!». La charla arranca con mucha confianza.","«¡Qué ilusión que te acuerdes!», dice, y se nota que le has alegrado el día."],
+ nocae:["Se ríe: «Normal, con la de gente que llevas… soy {nm}». Te recuerda {narr}.","Hace una mueca divertida: «¡Vaya memoria la tuya!». Te recuerda {narr}."],
+ corta:["«Bueno, vale», dice, un poco desinflad{o}, y se pone a mirar el móvil.","Asiente y te deja conducir tranquila."]};
+
+// ---------- v33 datos (4): clientes de fiesta (de día y de noche) y temas nuevos con su frase ----------
+// [id, de dónde viene, día/noche/ambos, peso]
+const V33_FIE=[["boda","vuelve de una boda","ambos",12],["tardeo","sale de un tardeo con amigos","dia",14],["vermu","viene de un vermú que se ha alargado","dia",12],["comida","sale de una comida de empresa","dia",10],
+ ["despedida","está de despedida de soltería con amigos","ambos",8],["cumple","viene de celebrar un cumpleaños","ambos",10],["discoteca","sale de la discoteca","noche",16],["concierto","vuelve de un concierto","noche",10],
+ ["fiestas","viene de las fiestas del barrio","ambos",8],["afterwork","sale de un afterwork","dia",8],["futbol","celebra que ha ganado su equipo","ambos",6],["cena","viene de una cena con amigos que acabó en copas","noche",12],
+ ["bautizo","sale del convite de un bautizo","dia",5],["graduacion","viene de su fiesta de graduación","ambos",5],["karaoke","sale de un karaoke","noche",7],["piscina","vuelve de una fiesta en la piscina de un amigo","dia",5],["terraza","viene de una terraza con música en directo","ambos",8]];
+const V33_FIEQ={
+ dia:["¡Qué bien se está! Llevamos desde las doce de vermú y esto no ha hecho más que empezar.","Perdona si hablo alto, es que vengo de un tardeo y estoy muy content{o}.","¿Te apetece una tapita? Es broma, ya sé que conduces. ¡Pero te la debo!","¡Hoy es mi día libre y lo estoy aprovechando al máximo!","Llevo tres cañas y dos bailes. Y son solo las cinco.","¡Qué calor! ¿Te importa si bajo la ventanilla y canto un poco?","Oye, ¿tú no sales nunca de tardeo? Te iría genial, se te ve marchosa.","Mis amigos me han dejado sol{o} y yo sigo con ganas de fiesta.","¡Vaya día! Comida, sobremesa, copas… y ahora tú. Esto mejora.","La boda ha sido preciosa, pero lo mejor ha sido la barra libre.","No sé ni qué hora es. ¿Es de día todavía? ¡Qué bien!","Ay, qué simpática eres. ¿Te vienes a la siguiente? Es broma… o no.","¡Pon algo de música, que vengo con el cuerpo de fiesta!","Vengo de celebrar, ¿qué? No sé, ¡la vida!","He bailado hasta el pasodoble, imagínate cómo voy."],
+ noche:["¡Hola, guapa! ¿Nos llevas a la siguiente fiesta? Es broma, a casa… creo.","¡Qué noche! Esta ciudad de noche es otra cosa, ¿verdad?","¿Tú también trabajas de noche? Qué pena, con lo bien que se está de fiesta.","Uf, me duelen los pies de bailar. ¡Ha merecido la pena!","¡Sube la música, que esta me la sé!","Perdona si hablo mucho, es que vengo con la alegría puesta.","Si me ves cantando, tú sígueme el rollo, ¿vale?","¿Sabes lo mejor de la noche? Que acaba en un coche con una conductora así de maja.","Hoy he ligado poco, pero contigo me estoy resarciendo.","¡Qué guapa vas! ¿Ya has terminado o te queda mucho turno?","Mis amigos se han ido a otra disco, pero yo prefiero este coche.","¡A casa, que mañana trabajo! Bueno, mañana no, que ya es hoy.","¿Me dejas poner una canción? Una solo, prometido.","La noche está para no acabarla nunca.","¿Te puedo hacer una pregunta? ¿Tú de fiesta eres de bailar o de mirar?"]};
+const V33_FIEEXT=["Te ofrece un chicle y te cuenta su noche con todo detalle (simulado).","Canta el estribillo de la canción de la radio a pleno pulmón.","Te enseña fotos de la fiesta en el móvil, entre risas.","Te pide que subas la música «solo un poquito».","Te pregunta si sabes de algún sitio abierto por la zona.","Se ríe sol{o} recordando algo que ha pasado en la fiesta.","Llama a un amigo por el altavoz y le dice que va «con la mejor conductora del mundo»."];
+// Temas nuevos: [tema, peso, frase con la que lo saca el cliente]
+const V33_TOP=[["la freidora de aire",5,"¿Tú tienes freidora de aire? Desde que la tengo, no he vuelto a encender el horno."],["los precios de los conciertos",5,"¿Has visto lo que cuestan ahora las entradas de los conciertos? Una locura."],["las rebajas",4,"Mañana empiezan las rebajas y ya tengo la lista hecha."],["el pádel",6,"Me he enganchado al pádel. Juego tres veces por semana y aun así pierdo."],
+ ["las series de crímenes reales",5,"Estoy viendo una serie de crímenes reales y ya no duermo tranquil{o}."],["el horóscopo",4,"¿Tú de qué signo eres? Yo es que me lo miro todo por el horóscopo."],["las apps de citas",5,"Mis amigos me han hecho una cuenta en una app de citas. Es un mundo, ¿eh?"],["los realities de la tele",5,"¿Ves algún reality? Yo me tragué entero el último de la isla."],
+ ["el precio del alquiler",7,"Me han subido el alquiler otra vez. Al final me voy a vivir al coche… al tuyo no, tranquila."],["las vacaciones en el pueblo",6,"Este verano me voy al pueblo de mis abuelos. Allí se está de lujo."],["la comida casera",5,"No hay nada como un cocido de los de antes, ¿verdad?"],["las mascotas exóticas",3,"Mi vecino tiene una iguana. Se llama Paco. Lo sé todo de ella."],
+ ["los influencers",4,"Mi sobrina quiere ser influencer de mayor. ¿Eso es un trabajo?"],["el café de especialidad",3,"He descubierto una cafetería donde el café sabe a fruta. No sé si me gusta."],["la Semana Santa",4,"¿Tú eres de procesiones o de playa en Semana Santa?"],["los mercadillos",4,"Los domingos me voy al mercadillo y siempre vuelvo con algo que no necesito."],
+ ["hacer el Camino de Santiago",5,"Estoy pensando en hacer el Camino de Santiago. ¿Tú lo has hecho?"],["las bodas",5,"Este año tengo cinco bodas. Me voy a arruinar en regalos."],["aprender idiomas",5,"Me he puesto a aprender inglés con una app y el pajarito me regaña todos los días."],["el madrugar",4,"Yo me levanto a las seis. ¿Tú cómo lo haces con los turnos?"],
+ ["los coches de antes",4,"Mi primer coche fue un Seat Panda. ¡Qué tiempos!"],["las tapas",6,"¿Cuál es para ti la mejor tapa? Yo voto por las bravas."],["el carnaval",3,"¿Tú te disfrazas en carnaval? Yo el año pasado fui de semáforo."],["los mundiales de fútbol",4,"¿Te acuerdas de dónde estabas cuando ganamos el Mundial de 2010?"],
+ ["los gatos",4,"Tengo dos gatos y mandan más que yo en casa."],["los perros",5,"Mi perro tiene más vida social que yo. Todo el barrio lo conoce."],["la tortilla con o sin cebolla",6,"Pregunta importante: ¿tortilla con cebolla o sin cebolla?"],["el verano y el calor",5,"Este verano ha sido el más caluroso que recuerdo. Dormía con los pies en la nevera."],
+ ["el invierno y el frío",4,"Yo en invierno no salgo de casa sin la manta de sofá en la cabeza."],["el teléfono móvil",4,"Me paso el día con el móvil. Mi pareja dice que estoy casad{o} con él."],["la lotería de Navidad",5,"¿Juegas a la lotería de Navidad? Yo compro en todos los bares del barrio."],["la cocina de las abuelas",5,"Las croquetas de mi abuela no las supera nadie."],
+ ["el gimnasio y las dietas",4,"Llevo una semana a dieta y ya sueño con pizzas."],["la jardinería",3,"Tengo un huerto en la terraza. Este año he sacado tres tomates. ¡Tres!"],["el karaoke",3,"¿Tú cantas en los karaokes? Yo me vengo arriba con Raphael."],["las mudanzas",4,"Me mudo la semana que viene. Odio las cajas."],
+ ["los viajes en tren",4,"Me encanta viajar en tren, vas mirando el paisaje y se te olvida todo."],["ir de camping",3,"Este verano fuimos de camping y nos llovió cuatro días. Inolvidable."],["las verbenas",4,"¡Qué ganas de que lleguen las verbenas del verano!"],["el reguetón",4,"Mi hija solo escucha reguetón. Yo me sé ya todas las letras, por desgracia."],
+ ["los programas de cocina",4,"¿Ves los concursos de cocina? Yo luego intento copiar los platos y es un desastre."],["el turismo",4,"Hay tantos turistas en el centro que ya no reconozco mi barrio."],["los vecinos",5,"Mi vecino de arriba hace obras todos los sábados a las nueve. Siempre."],["las compras por internet",4,"Compro tanto por internet que el repartidor ya me saluda por mi nombre."],
+ ["la nostalgia de los 80",4,"Como la música de los 80 no hay nada. ¡Mecano, Hombres G…!"],["los cómics y el manga",3,"Colecciono manga. Tengo la casa llena de tomos."],["los conciertos de verano",4,"Este verano fui a tres festivales. Acabé sin voz."],["el surf",2,"Me he aficionado al surf. Bueno, a caerme de la tabla."],
+ ["la tele de antes",4,"¿Te acuerdas del Un, dos, tres? Eso sí que era tele."],["las redes sociales",4,"He dejado Instagram una semana y he sido más feliz. Luego he vuelto, claro."],["los planes de fin de semana",6,"¿Qué haces este finde? Yo no tengo planes y eso me encanta."],["el baile",4,"Me he apuntado a clases de bachata. Piso a todo el mundo."],
+ ["los sueños raros",3,"Esta noche soñé que conducía un autobús lleno de gallinas. ¿Qué significará?"],["la paella",5,"La paella de los domingos es sagrada en mi casa. ¿Tú le pones chorizo? Es broma."],["las fiestas patronales",4,"En mi pueblo las fiestas duran una semana. Vuelvo sin voz y sin dinero."],["la crisis de los 40",3,"Dicen que a los cuarenta te compras una moto. Yo me he comprado una freidora."],
+ ["los hijos adolescentes",4,"Mi hijo tiene quince años y solo me habla para pedirme dinero."],["la vuelta al cole",3,"Septiembre y la vuelta al cole: libros, uniformes… mi cartera llora."],["el tiempo libre",4,"Cuando tengo un rato libre, no hago nada. Y me sienta genial."],["las playas de España",5,"Para mí, la mejor playa de España está en Cádiz. Y no me lo discutas."],
+ ["la comida rápida",3,"Me prometí no comer más hamburguesas. Llevo dos horas sin comer una."],["el ajedrez",2,"Me he puesto a jugar al ajedrez por internet. Me gana hasta un niño de ocho años."],["la ópera y el teatro",2,"Ayer fui al teatro por primera vez en años. Me encantó."],["los trucos de limpieza",3,"Con vinagre y bicarbonato limpio todo. Soy un{a} artista."],
+ ["las motos",3,"Me he sacado el carné de moto. Ahora voy a todas partes en cinco minutos."],["los recuerdos del colegio",4,"Mi profe de matemáticas de pequeñ{o} todavía me sale en pesadillas."],["las meriendas",3,"Un bocadillo de Nocilla a las seis de la tarde, eso es la felicidad."],["el trabajo de conductora",6,"Oye, ¿y a ti qué es lo más raro que te ha pasado con un cliente?"]];
+const V33_CONVG=["Oye, ¿y tú qué opinas de {t}?","Ayer estuve hablando de {t} con mi familia y casi acabamos discutiendo.","Te voy a dar mi opinión sobre {t}, aunque no me la hayas pedido.","¿Sabes que esta mañana leí algo sobre {t}?","Yo de {t} podría hablar horas, ¿eh?","Mi pareja dice que siempre saco el tema de {t}. Pues aquí estoy otra vez.","Cuéntame, ¿tú cómo llevas lo de {t}?","En mi trabajo no se habla de otra cosa: {t}.","Perdona que saque el tema, pero ¿has visto lo de {t}?","Tengo una teoría sobre {t}. ¿Te la cuento?","Mi madre siempre me habla de {t}. Ya me sé todos los detalles.","¿Te puedo preguntar algo sobre {t}? Es que no tengo ni idea.","Con lo de {t} me pasa una cosa muy curiosa…","A ver si tú me das la razón con lo de {t}.","Mis amigos y yo tenemos un grupo de WhatsApp solo para hablar de {t}."];
+
+// ---------- v33 datos (5): más repertorio ----------
+V33_STY.torpe.q.push("Te iba a preguntar si tienes novio, pero me ha salido «¿tienes cambio?».","Perdona, ¿me puedes repetir tu nombre? Es que me he quedado mirándote y no me he enterado.","He intentado ser interesante y te he hablado diez minutos del IVA. Lo siento.","Mira, te voy a ser sincer{o}: me gustas y no sé cómo se dice eso con estilo.","¿Tú bailas? Yo no, pero por ti aprendo. Bueno, lo intento.","Me he puesto colonia de más, ¿verdad? Es que quería causar buena impresión.","¿Sabes que tienes una sonrisa que… que… ay, me he quedado en blanco.","Si me das tu número, te prometo que no te llamo a las tres de la mañana. A las dos como mucho. ¡Es broma!","Me he sentado encima de mis gafas por mirarte. Pero ha merecido la pena.","¿Puedo decirte algo bonito? Vale, espera, que lo busco en el móvil.");
+V33_STY.chulito.q.push("Pregunta en el barrio por mí. Todo el mundo me conoce.","Tengo tres pisos y un barco. Bueno, el barco es hinchable, pero tiene motor.","Normalmente no me fijo en nadie, pero contigo me he fijado.","Esta semana me han pedido el número cuatro personas. Tú serías la quinta.","Si te portas bien, te enseño mi coche. Tiene asientos de cuero.","Yo soy de los que dejan propina. Y huella.","Mis amigos dicen que tengo un don con las mujeres. Hoy lo voy a demostrar.","No te asustes, que yo siempre miro así. Es mi encanto natural.","¿Has visto mi reloj? Es suizo. Como mi forma de ligar: puntual y eficaz.","Si me dices que no, me lo apunto como la primera vez en mi vida.");
+V33_STY.galante.q.push("Señorita, usted conduce como bailaban las parejas de antes: con mucho arte.","Si me permite, le diré que tiene usted una cara de buena persona que no se ve todos los días.","Qué suerte tendrá el que la espere en casa, si me permite el comentario.","Me recuerda usted a las actrices de las películas en blanco y negro.","Si la viera mi madre, que en paz descanse, me diría: «¡Esa sí que vale!».","Con permiso le digo que es usted más guapa que un amanecer en la playa.","Hace años que nadie me hacía sonreír así en un trayecto tan corto.","Yo invitaba a horchata en las verbenas. Si quiere, la invito a una."); 
+V33_STY.romantico.q.push("Si te dijera que me he enamorado en un semáforo, ¿me creerías?","Me gustaría saber qué canción te hace llorar.","Hay miradas que se quedan en la memoria. La tuya es una.","Ojalá esta ciudad tuviera más calles para seguir hablando contigo.","Te imagino paseando por la playa al atardecer y me parece la mejor imagen del mundo.","Lo bonito de los viajes es con quién los haces. Hoy he tenido suerte.");
+V33_STY.gracioso.q.push("¿Te cobro yo a ti por hacerte reír? Así quedamos en paz.","Si este coche fuera un programa de la tele, ya tendríamos audiencia récord.","Mi médico me ha recetado reírme más. Tú eres mi farmacia.","¿Tienes mapa? Porque me he perdido en tu sonrisa. Vale, ese es malísimo.","Deberían ponerte en los anuncios de la app: «Viaja con ella y sonríe».");
+V33_STY.timido.q.push("¿Te puedo decir que me encantan tus pendientes? Ya está, ya me callo.","Perdona que no hable mucho, es que estoy pensando cosas bonitas de ti.","Me gustaría ser más lanzad{o}, pero contigo me salen los colores.","Si cierro los ojos, me sigo acordando de tu sonrisa. Perdón, eso ha sido mucho.","Ojalá supiera decir las cosas como las pienso.");
+V33_STY.descarado.q.push("Voy a pedir que me recojas todos los días. Que lo sepas.","Ponme otra estrella en tu lista de admiradores.","Si me miras así otra vez, te pido matrimonio en el próximo semáforo.","Tú tienes cara de saber pasarlo bien. ¿Me equivoco?","Te dejo la puerta abierta… la del coche, eh, que te veo venir.");
+V33_LIGL.push("Si fuera tu GPS, te llevaría siempre por el camino más bonito.","¿Siempre sonríes así a las conductoras o es cosa mía?","Me quedo con tu cara para el próximo viaje.","Qué bien hablas, ¿eh? Me tienes enganchada a la charla.","Que conste que no ligo con los clientes. Contigo me lo estoy pensando.","Me encanta la gente que sabe escuchar. Y tú sabes.","Ojalá la ciudad tuviera más semáforos en rojo ahora mismo.","¿Te puedo hacer una pregunta personal? ¿Esa sonrisa es de serie?","Me has caído tan bien que voy a ponerte mi canción favorita.","Si un día me ves por la calle, salúdame, ¿eh? Que me haría ilusión.","Tú tienes algo que me hace sonreír sin motivo.","Me gusta tu estilo. Se nota que tienes buen gusto.","Para ser sincera, estaba deseando que me tocara alguien como tú.","Si me cuentas otro chiste así, me enamoro.","Uf, menos mal que llevo el aire puesto.","Hoy me has salvado el turno, de verdad.","¿Sabes que tienes una risa muy bonita?","No me mires así, que me salto la salida.","Con clientes como tú, da gusto hacer horas extra.","¿Tú también notas buen rollo o soy yo?");
+V33_INT.push(["Me gustaría quedarme un rato más charlando, ¿sabes?"],["Hay algo en tu manera de hablar que engancha."],["Si no fuera porque tengo que bajarme, me quedaba aquí toda la noche."],["Te lo digo con todo el cariño: eres un encanto."],["¿Siempre te miran tanto los clientes o solo yo?"],["Creo que me voy a volver adicto a pedir coche."],["Me encantaría saber qué piensas ahora mismo."],["Estás haciendo que este viaje sea lo mejor de mi semana."],["Tienes una sonrisa de esas que no se olvidan."],["Uf, qué difícil es concentrarse en el camino contigo al lado."],["¿Te importa si te digo que me encantas?"],["Me has ganado con esa forma de reírte."],["Ojalá hubiera más atascos hoy."],["Dime que me vas a volver a tocar algún día."],["Si me sonríes otra vez, te dejo seis estrellas."]);
+V33_INT.forEach(x=>{x[0]=x[0].replace("adicto","adict{o}");});
+V33_HIST.chiste.L.push(["¿Qué le dice un jardinero a otro? Disfrutemos mientras podamos.","del jardinero que poda"],["—Papá, ¿qué es la nostalgia? —Pues no sé, hijo, pero antes era mejor.","de la nostalgia de antes"],["¿Cómo se despiden los químicos? Ácido un placer.","de los químicos que se despiden"],["Mi wifi y yo tenemos algo en común: los dos perdemos la conexión a las once de la noche.","del wifi que se va a las once"],["¿Por qué la escoba está feliz? Porque ha barrido con todo.","de la escoba feliz"],["—¿Me pasas la sal? —No, que la tengo salada.","de la sal"],["—¿Qué haces con una pala en la playa? —Busco el móvil, que me dijeron que había cobertura.","de la pala en la playa"],["¿Qué le dice una pared a otra? Nos vemos en la esquina.","de las paredes que quedan en la esquina"],["Me apunté a yoga para relajarme. Ahora me estresa no llegar a la clase de yoga.","del yoga que estresa"],["—¿Cuál es tu deporte favorito? —El sofá. Tiene mucha flexibilidad.","del deporte del sofá"],["¿Sabes por qué el mar es salado? Porque los peces no saben cocinar.","del mar salado"],["—Doctor, veo puntos negros. —¿Ha ido al oculista? —No, solo veo puntos negros.","de los puntos negros"],["El otro día fui a comprar camuflaje y no lo encontré.","del camuflaje que no se encuentra"],["—¿Qué tal tu primer día en la panadería? —Un poco duro, como el pan de ayer.","de la panadería"],["Le dije a mi jefe que tenía tres empresas detrás de mí. Era verdad: la de la luz, la del agua y la del gas.","de las tres empresas detrás"]);
+V33_HIST.anecdota.L.push(["Mi primo se presentó a un concurso de comer pimientos de Padrón y le tocaron todos los que pican. Ganó, pero no habló en dos días.","el concurso de pimientos de Padrón de su primo"],["Una vez me quedé encerrad{o} en un ascensor con un señor que vendía enciclopedias. Salí con dos tomos.","el ascensor con el vendedor de enciclopedias"],["En las fiestas de mi pueblo me tocó ser el rey de la verbena. Me pusieron una corona de cartón y todo.","cuando fue rey de la verbena del pueblo"],["Mi madre me mandó a por pan y volví con un gato. Sigue en casa, se llama Baguette.","el gato que se llama Baguette"],["Un día me equivoqué de casa, entré y estaban celebrando un cumpleaños. Me quedé a la tarta.","cuando se coló en un cumpleaños por error"],["Me fui de viaje a Lisboa y me dejé el pasaporte en la nevera. Lo descubrí al volver, frío.","el pasaporte en la nevera"],["En la universidad hice un examen en el aula equivocada. Aprobé una asignatura que no era mía.","el examen en el aula equivocada"],["Mi vecina de noventa años me ganó al mus. Ahora jugamos todos los jueves.","las partidas de mus con su vecina de noventa años"],["Fui al gimnasio por primera vez y me quedé atascad{o} en una máquina. Me ayudó el monitor y medio gimnasio.","el atasco en la máquina del gimnasio"],["En un viaje a Cádiz me hice amigo de una chirigota entera. Acabé cantando en el carnaval.","cuando cantó con una chirigota en Cádiz"]);
+V33_HIST.confesion.L.push(["Te confieso que el ramo de flores que le regalé a mi madre lo cogí del jardín del vecino. Con permiso, ¿eh?","las flores del jardín del vecino"],["Confieso que me sé de memoria todas las canciones de Isabel Pantoja.","que se sabe todas las canciones de Isabel Pantoja"],["Te lo confieso: me he cogido el día libre para ver una serie entera.","el día libre para ver una serie"],["Tengo que confesarte que me encanta ir a las bodas solo por el baile.","que va a las bodas por el baile"],["Confieso que cuando nadie me ve, bailo en el ascensor.","que baila en el ascensor"],["Te confieso que hoy me han ascendido y eres la primera persona a la que se lo cuento.","que le habían ascendido ese día"],["Confieso que tengo miedo a las palomas. A todas.","el miedo a las palomas"],["Te confieso que todavía le escribo cartas a mano a mi abuela.","las cartas a mano a su abuela"],["Confieso que siempre que pido coche espero que me toque una conductora simpática. Hoy ha salido bien.","que esperaba una conductora simpática"],["Te confieso que estoy aprendiendo a cocinar para sorprender a alguien especial.","que aprende a cocinar por alguien especial"]);
+V33_FIEQ.dia.push("¡Que viva la feria! Bueno, no hay feria, pero que viva igual.","He brindado tantas veces que ya no sé por qué brindaba.","¿Tú sabes dónde ponen buen vermú por aquí? Para la próxima.","Me he puesto mis mejores zapatos y me están matando. ¡Pero qué día!","Hoy es de esos días que se recuerdan. Y este viaje también.","Mis amigos dicen que soy el alma de la fiesta. Hoy lo he demostrado.","La comida ha empezado a las dos y son las ocho. Así somos.","¡Ay, qué risa! Te tengo que contar lo que ha pasado en la sobremesa.","Hemos cantado con un grupo de mariachis en la plaza. ¡Increíble!","¿A que no adivinas cuántas veces he bailado la Macarena hoy?");
+V33_FIEQ.noche.push("¡Esta canción la han puesto en la disco! ¡Súbela!","Llevo los tacones en la mano y la dignidad en el bolso.","Qué bien se ve la ciudad a estas horas, ¿eh?","Mañana me arrepiento, pero hoy, ¡qué noche!","¿Tú has estado alguna vez en un after? Yo hoy he estado en dos.","Me han invitado a tres chupitos y he dicho que no a dos. Soy responsable.","Lo mejor de la noche es este momento de vuelta, tranquilos, charlando.","Oye, ¿y tú cuándo sales de fiesta? Tienes que venir con nosotros.","Ahora mismo te daría un abrazo de lo content{o} que estoy. Pero conduce, conduce.","He conocido a gente maravillosa esta noche. Y ahora a ti.");
+V33_ALBA_R.seguir.push("Mira que no suelo seguir el juego, ¿eh?","Pues has tenido suerte, hoy estoy de buen humor.","Me lo dices así y claro, me lo creo.","Ya veo que tienes labia, ¿eh?","No me tientes, que tengo que mirar la carretera.");
+V33_ALBA_R.bromear.push("Uy, ese piropo tiene más años que yo.","Te pongo un cinco por el intento y un ocho por la sonrisa.","Cuidado, que esto lo grabo para el grupo de conductoras.","Me lo dicen tanto que ya llevo la cuenta: vas el número tres de hoy.","Muy bien, pero el viaje cuesta lo mismo.");
+V33_ALBA_R.cortar.push("Te lo agradezco, pero prefiero no seguir por ahí.","Vamos a dejarlo en un buen viaje, ¿te parece?","Gracias, pero no es el momento ni el sitio.","Lo siento, pero prefiero que hablemos de otra cosa.","Muy amable, de verdad, pero no.");
+
+// ---------- v33 lógica ----------
+const V33_DEF={frases:true,temas:true,estilos:true,respuestas:true,memoria:true,historias:true,fiesta:true};
+const V33_LBL={frases:"💬 Muchas más frases para ligar (de ALBA y de los clientes), sin repetirse pronto",temas:"🗣️ Más temas de conversación, con lo que dice el cliente",
+ estilos:"😏 Cada cliente liga a su manera: tímido, descarado, romántico, torpe, chulito, bromista o galante",respuestas:"🎯 Si un cliente liga, eliges: seguirle el juego, bromear o cortar (y reacciona según su estilo)",
+ memoria:"🧠 Los habituales recuerdan lo que hablasteis la última vez",historias:"😂 Chistes, anécdotas y confesiones: reaccionas bien o mal y el cliente responde",fiesta:"🎉 Clientes de fiesta, de día y de noche: más habladores y atrevidos (nada explícito)"};
+const V33off=()=>!!(window.NO_V33||window.NO_V28||window.NO_V27||window.NO_V26);
+function v33S(){if(!S.settings.v33)S.settings.v33={};const s=S.settings.v33;for(const k in V33_DEF)if(s[k]==null)s[k]=V33_DEF[k];return s;}
+const V33on=k=>!V33off()&&v33S()[k]!==false;
+const v33R=()=>window.V33R||{};
+// Rellena huecos según el cliente: {o}=o/a, {a}=""/a, {el}=el/la, {Romeo}, {D}=conductora, {nm}=nombre del cliente
+function v33G(s,p,nm){const f=p&&p.g==="f";return String(s||"").replace(/\{o\}/g,f?"a":"o").replace(/\{a\}/g,f?"a":"").replace(/\{el\}/g,f?"la":"el").replace(/\{Romeo\}/g,f?"Julieta":"Romeo")
+  .replace(/\{D\}/g,(typeof drvN==="function"?drvN():"Alba")).replace(/\{nm\}/g,nm||"").replace(/\bde el /g,"del ").replace(/\ba el /g,"al ");}
+// Elige sin repetir pronto: recuerda los últimos ~70 % de cada lista (se guarda en la partida)
+function v33Pick(key,arr){if(!arr||!arr.length)return null;if(arr.length===1)return arr[0];S.v33u=S.v33u||{};const U=Array.isArray(S.v33u[key])?S.v33u[key]:(S.v33u[key]=[]);
+  const keep=Math.min(arr.length-1,Math.max(1,Math.floor(arr.length*.7))),C=[];for(let i=0;i<arr.length;i++)if(!U.includes(i))C.push(i);
+  const i=C.length?C[Math.floor(Math.random()*C.length)]:Math.floor(Math.random()*arr.length);U.push(i);while(U.length>keep)U.shift();return arr[i];}
+const v33say=(t,snd)=>{try{say("v33",t,{after:snd||undefined,tag:"v33"});}catch(e){}};
+function v33T(){if(!trip)return null;if(!trip.v33)trip.v33={p2:0,ligN:0,ligAt:0,hN:0,hAt:0,memAt:0,memDone:0,fiAt:0,fiN:0,last:null,ligs:[],hist:[],mem:null,lastAsk:0};return trip.v33;}
+function v33Log(ic,t,k){try{v26Log(ic,t,k||"v33");}catch(e){try{mlog(ic,t);}catch(_){}}}
+const v33Night=()=>{const F=v33R();if(F.night!=null)return !!F.night;try{const h=simNow().h;return h>=21||h<6;}catch(e){return false;}};
+
+// ---------- Datos: cuántas frases nuevas hay ----------
+const V33_DATA=(()=>{let sty=0,re=0;for(const k in V33_STY){sty+=V33_STY[k].q.length;for(const a in V33_STY[k].r){const x=V33_STY[k].r[a];re+=Array.isArray(x)?x.length:x.respeta.length+x.molesta.length;}}
+  const alba=V33_ALBA_R.seguir.length+V33_ALBA_R.bromear.length+V33_ALBA_R.cortar.length+V33_LIGL.length;
+  let hist=0,hal=0;for(const k in V33_HIST){hist+=V33_HIST[k].L.length;for(const a in V33_HALBA[k])hal+=V33_HALBA[k][a].length;}
+  const hre=Object.values(V33_HRESP.pos).reduce((a,x)=>a+x.length,0)+V33_HRESP.neg.respeta.length+V33_HRESP.neg.molesta.length+V33_HRESP.tema.length;
+  let mem=0;for(const k in V33_MEM)for(const a in V33_MEM[k])mem+=V33_MEM[k][a].length;mem+=V33_MEMRESP.si.length+V33_MEMRESP.nocae.length+V33_MEMRESP.corta.length;
+  const fie=V33_FIEQ.dia.length+V33_FIEQ.noche.length+V33_FIEEXT.length;
+  return {estilos:Object.keys(V33_STY).length,ligCliente:sty+V33_INT.length+V33_CALLE_LIG.length,reacCliente:re,alba,historias:hist,albaHist:hal,respHist:hre,memoria:mem,fiesta:fie,fiestaTipos:V33_FIE.length,temas:V33_TOP.length,convG:V33_CONVG.length,
+    total:sty+V33_INT.length+V33_CALLE_LIG.length+re+alba+hist+hal+hre+mem+fie+V33_TOP.length+V33_CONVG.length};})();
+// Más temas (sin duplicar) y gente de la calle que liga
+const V33_TOPQ=new Map(V33_TOP.map(x=>[x[0],x[2]]));
+if(!V33off()){try{for(const t of V33_TOP)if(!TOPICS.some(x=>x[0]===t[0]))TOPICS.push([t[0],t[1]]);}catch(e){console.error(e);}
+  try{if(typeof V29_KIND!=="undefined"&&V29_KIND.ligar)for(const q of V33_CALLE_LIG)if(!V29_KIND.ligar.q.includes(q))V29_KIND.ligar.q.push(q);}catch(e){}}
+
+// ---------- Sonidos y voz ----------
+if(!V33off())Object.assign(SND_R,{v33lig:[[0,622,.1,"sine",.17],[.12,830,.1,"sine",.17],[.25,988,.18,"sine",.15]],v33hist:[[0,523,.08,"triangle",.17],[.1,659,.08,"triangle",.17],[.2,784,.08,"triangle",.17],[.3,1046,.14,"triangle",.15]],
+  v33mem:[[0,440,.12,"sine",.16],[.14,554,.12,"sine",.16],[.28,659,.2,"sine",.16]],v33fie:[[0,784,.07,"square",.1],[.09,988,.07,"square",.1],[.18,1175,.07,"square",.1],[.27,1568,.14,"square",.09]]});
+for(const x of [["v33lig","😏 Un cliente intenta ligar (estilo)"],["v33hist","😂 Chiste, anécdota o confesión"],["v33mem","🧠 Cliente que se acuerda de ti"],["v33fie","🎉 Cliente de fiesta"]])if(!V33off()&&!SND_KEYS.some(y=>y[0]===x[0]))SND_KEYS.push(x);
+if(!V33off()&&!VOZ_KEYS.some(y=>y[0]==="v33"))VOZ_KEYS.push(["v33","Ligue, historias, fiesta y memoria (v33)"]);
+
+// ---------- (3) Estilo de ligue de cada cliente ----------
+function v33Sty(p){if(!p)return "timido";const F=v33R();if(F.sty&&V33_STY[F.sty])return p.v33sty=F.sty;if(p.v33sty&&V33_STY[p.v33sty])return p.v33sty;
+  const e=+p.edad||35,cv=p.conv||"poco";let t="normal";try{t=tempOf(p);}catch(_){}
+  const W=Object.keys(V33_STY).map(k=>{const s=V33_STY[k];let w=s.w;if((s.minEdad&&e<s.minEdad)||(s.soloG&&s.soloG!==p.g))return [k,0];
+    if(k==="timido"&&(cv==="callado"||cv==="poco"))w*=2.2;if(k==="descarado"&&(cv==="muy"||cv==="pesado"))w*=2;if(k==="gracioso"&&(cv==="hablador"||cv==="muy"))w*=1.6;
+    if(k==="chulito"&&t==="exigente")w*=2;if(k==="romantico"&&t==="paciente")w*=1.5;if(k==="galante"&&e>=60)w*=2.5;if(k==="torpe"&&e<30)w*=1.4;
+    if(p.v33fie&&(k==="descarado"||k==="gracioso"))w*=2.2;if(p.v33fie&&k==="timido")w*=.4;return [k,w];}).filter(x=>x[1]>0);
+  return p.v33sty=wpick(W);}
+const v33StyN=(st,p)=>{const s=V33_STY[st];return s?(p&&p.g==="f"?s.nf:s.n):st;};
+
+// ---------- (7) Clientes de fiesta (de día y de noche) ----------
+function v33FieP(){const F=v33R();if(F.fieP!=null)return F.fieP;let n;try{n=simNow();}catch(e){return .04;}const h=n.h,d=n.dow,night=h>=22||h<6;
+  const wk=(d===5&&h>=14)||d===6||(d===7&&h<21)||(d===1&&h<6);return night?(wk?.24:.1):(wk?(h>=12?.1:.04):.03);}
+function v33ReqFie(r){if(!V33on("fiesta")||!r||r.svc!=="urbano"||!r.per)return;const F=v33R(),p=r.per,e=+p.edad||35;
+  if((r.comps||[]).some(c=>(+c.edad||30)<18)||e<18)return;if(F.fiesta==null&&e>68)return;
+  const on=F.fiesta!=null?!!F.fiesta:Math.random()<v33FieP();if(!on)return;
+  const night=F.fieDay?false:F.fieNight?true:v33Night(),L=V33_FIE.filter(x=>x[2]==="ambos"||x[2]===(night?"noche":"dia"));
+  const f=(F.fieK&&V33_FIE.find(x=>x[0]===F.fieK))||wpick(L.map(x=>[x,x[3]]));
+  r.v33f={k:f[0],why:f[1],noche:night};p.v33fie=1;
+  if(!p.conv||p.conv==="callado"||p.conv==="poco")p.conv=Math.random()<.5?"hablador":"muy";
+  if(!p.flirt&&Math.random()<(F.fieFlirt!=null?F.fieFlirt:.55))p.flirt=true;
+  if(!F.sty)p.v33sty=null;v33Sty(p);for(const c of (r.comps||[]))if((+c.edad||30)>=18)c.v33fie=1;}
+{const _mr=makeRequest;makeRequest=async function(){const r=await _mr.apply(this,arguments);if(!r||V33off())return r;try{v33ReqFie(r);}catch(e){console.error(e);}return r;};}
+{const _vq=VOZT.req;VOZT.req=r=>{let s=_vq(r);try{if(!V33off()&&r&&r.v33f)s+=` Va de fiesta: ${r.v33f.why}.`;}catch(e){}return s;};}
+{const _b=v28Base;v28Base=function(){let b=_b.apply(this,arguments);try{if(!V33off()&&trip&&trip.r&&trip.r.v33f&&!v28Kids())b=Math.min(6,b+2);}catch(e){}return b;};}
+{const _p=v29Prof;v29Prof=function(){const k=_p.apply(this,arguments);try{if(k==="calm"&&!V33off()&&trip&&trip.r&&trip.r.v33f)return "talk";}catch(e){}return k;};}
+function v33FieChat(){const T=v33T(),r=trip.r,x=v33Main();if(!x||!r.v33f){T.fiAt=0;return;}const p=x.p,nm=v28nm(p),F=v33R(),now=Date.now();
+  T.fiN++;T.fiAt=T.fiN<3?now+(F.fiGap!=null?F.fiGap*1000:rnd(70,170)*1000):0;
+  const q=v33G(v33Pick("fie_"+(r.v33f.noche?"noche":"dia"),V33_FIEQ[r.v33f.noche?"noche":"dia"]),p,nm),ext=Math.random()<.45?v33G(v33Pick("fieext",V33_FIEEXT),p,nm):"";
+  T.last={ic:"🎉",nm,re:"«"+q+"»"+(ext?" "+ext:""),k:"fie"};v33Show();try{playSound("v33fie");}catch(e){}v33say(`${nm}: ${q}`,"v33fie");toast(`🎉 ${nm}: «${q}»`);
+  v33Log("🎉",`${nm} (de fiesta: ${r.v33f.why}) dice: «${q}»${ext?" "+ext:""}`);try{v28IntAdd(.5,"va de fiesta y se viene arriba");}catch(e){}S.trip=trip;save();}
+
+// ---------- Quién habla ----------
+function v33Main(){try{return v28LigTarget()||v28Adults()[0]||null;}catch(e){return null;}}
+function v33FindByName(nm){try{return v28Adults().find(y=>v28nm(y.p)===nm)||null;}catch(e){return null;}}
+function v33Free(){const now=Date.now(),F=v33R(),g=F.gap!=null?F.gap*1000:20e3;const L=(typeof V26_LOG!=="undefined"&&V26_LOG.length)?V26_LOG[V26_LOG.length-1].at:0;return now-L>=g;}
+
+// ---------- (4) El cliente intenta ligar: ALBA elige seguir, bromear o cortar ----------
+const V33_LOPT=[["seguir","😊 Seguirle el juego","ok"],["bromear","😜 Bromear","mid"],["cortar","✋ Cortar con educación","no"]];
+function v33LigBody(x,q,st){const p=x.p,nm=v28nm(p),S_=V33_STY[st],I=Math.round((trip.v28&&trip.v28.int)||0);
+  return `<div class="v26q">«${esc(q)}»</div><div class="sub">${S_.ic} <b>${esc(nm)}</b> liga en plan <b>${esc(v33StyN(st,p))}</b>${trip.r.v33f?" · 🎉 va de fiesta":""}${p.v29rep?" · 🔁 habitual":""} · 🌡️ ${I}/10. Tú decides cómo respondes (nada explícito). <span class="simtag">simulado</span></div>`;}
+function v33LigLine(p,nm,st){const F=v33R();if(F.ligQ)return F.ligQ;const useSty=V33on("estilos")&&Math.random()<.75;
+  if(useSty)return v33G(v33Pick("sty_"+st,V33_STY[st].q),p,nm);const pool=(typeof INT_Q!=="undefined"?INT_Q:[]).concat(V33on("frases")?V33_INT:[]);return v33G((v33Pick("intq",pool)||["Me caes muy bien."])[0],p,nm);}
+function v33LigAsk(x){x=x||v28LigTarget();if(!x||v28Kids())return;const T=v33T(),p=x.p,nm=v28nm(p),st=V33on("estilos")?v33Sty(p):"gracioso",q=v33LigLine(p,nm,st);
+  T.lastAsk=Date.now();T.ligN++;if(trip.v26)trip.v26.int=(trip.v26.int||0)+1;
+  v27Ask({k:"v33lig",vcat:"v33",ic:V33_STY[st].ic,title:`${nm} intenta ligar contigo`,body:v33LigBody(x,q,st),opts:V33_LOPT,snd:"v33lig",voz:`${nm} intenta ligar contigo. Te dice: ${q}`,trip:true,pkey:x.P.key,
+    on:a=>v33LigAns(x,st,q,a)});}
+function v33LigAns(x,st,q,a){const ign=a==="ign";if(ign||!V33_STY[st].e[a])a="cortar";const p=x.p,nm=v28nm(p),S_=V33_STY[st],E=S_.e[a],T=v33T(),F=v33R(),mol=p.rx==="molesta";
+  const al=ign?"(No le contestas)":v33G(v33Pick("alba_"+a,V33_ALBA_R[a]),p,nm);let RL=S_.r[a],rk="re_"+st+"_"+a;if(!Array.isArray(RL)){RL=RL[mol?"molesta":"respeta"];rk+=mol?"_m":"_r";}
+  const re=v33G(v33Pick(rk,RL),p,nm);let w=E[0];if(a==="cortar"&&mol)w-=.05;if(ign)w=Math.min(w,-.02);
+  const why={seguir:"le sigues el juego",bromear:"le contestas con humor",cortar:"lo cortas con educación"}[a];
+  v26Eff(x.P.key,w,a==="seguir"?"muy simpática, me siguió la broma 😉":a==="bromear"?"con mucho sentido del humor":w>=0?"muy profesional, supo poner límites":"me cortó un poco seca",a==="cortar"?0:E[2]);
+  try{let d=E[1];if(a==="seguir"&&trip.r.v33f)d+=1;v28IntAdd(d,why);}catch(e){}
+  T.ligs.push({nm,st,a,q:q.slice(0,140),ts:Date.now()});if(T.ligs.length>8)T.ligs.shift();
+  T.last={ic:S_.ic,nm,alba:al,re,k:"lig",a};v33Show();
+  v33Log(a==="cortar"?"✋":S_.ic,`${nm} (${v33StyN(st,p)}) intenta ligar: «${q}» · Tú: «${al}» · ${re}`,a==="cortar"?"intensa":"v33");
+  toast(`${S_.ic} ${re.replace(/«[^»]*»/g,m=>m.length>70?m.slice(0,68)+"…»":m)}`);v33say(`${ign?"":drvVoz()+": "+al+". "}${re}`,"v33lig");
+  // ¿Vuelve a intentarlo?
+  const more=a==="seguir"?.75:a==="bromear"?(/descarado|chulito|gracioso/.test(st)?.55:.3):(st==="descarado"&&!mol?.15:0);
+  if(T.ligN<(F.ligMax||3)&&(F.ligAgain!=null?F.ligAgain:Math.random()<more))T.ligAt=Date.now()+(F.ligGap!=null?F.ligGap*1000:rnd(80,170)*1000);
+  S.trip=trip;save();}
+// La «conversación intensa» de siempre ahora también tiene tres respuestas y estilo
+{const _ak=v26Ask;v26Ask=function(q){try{if(q&&q.k==="intensa"&&!V33off()&&trip&&(V33on("respuestas")||V33on("frases"))){
+    const nm=(String(q.title||"").match(/con (.+)$/)||[])[1],x=(nm&&v33FindByName(nm))||v28LigTarget();
+    if(x&&!v28Kids()){const p=x.p,st=V33on("estilos")?v33Sty(p):"gracioso",line=v33LigLine(p,v28nm(p),st);
+      if(V33on("respuestas")){const T=v33T();T.ligN++;T.lastAsk=Date.now();q.k="v33lig";q.ic=V33_STY[st].ic;q.title=`${v28nm(p)} intenta ligar contigo`;q.body=v33LigBody(x,line,st);q.opts=V33_LOPT;q.snd="v33lig";q.vcat="v33";
+        q.voz=`${v28nm(p)} intenta ligar contigo. Te dice: ${line}`;q.pkey=x.P.key;q.on=a=>v33LigAns(x,st,line,a);}
+      else{q.body=String(q.body||"").replace(/<div class="v26q">«[^]*?»<\/div>/,`<div class="v26q">«${esc(line)}»</div>`);q.voz=`Conversación intensa. ${v28nm(p)} te dice: ${line}`;}}}}catch(e){console.error(e);}
+  return _ak.apply(this,arguments);};}
+// ALBA liga (botón «Intentar ligar»): muchas más frases y el cliente reacciona según su estilo
+{const _l=v28Ligar;v28Ligar=function(){if(V33off()||!V33on("frases")&&!V33on("estilos"))return _l.apply(this,arguments);
+  const x=trip&&trip.phase===2?v28LigTarget():null,T28=trip&&trip.v28,n0=T28&&T28.ligs?T28.ligs.length:0,keep=V28_LIGL.slice();
+  let chosen=null;if(x&&V33on("frases")){const L=V28_LIGL.concat(V33_LIGL),line=v33G(v33R().albaLine||v33Pick("albalig",L),x.p,v28nm(x.p));chosen=line;V28_LIGL.length=0;V28_LIGL.push(line);}
+  let v;try{v=_l.apply(this,arguments);}finally{V28_LIGL.length=0;V28_LIGL.push(...keep);}
+  try{const T=trip&&trip.v28;if(x&&T&&T.ligs&&T.ligs.length>n0&&V33on("estilos")&&T.ligs[T.ligs.length-1].out==="si"){const o="si",a="seguir",p=x.p,st=v33Sty(p),S_=V33_STY[st];
+      let RL=S_.r[a];if(!Array.isArray(RL))RL=RL[p.rx==="molesta"?"molesta":"respeta"];
+      const re=a==="seguir"?v33G(v33Pick("albl_"+st,RL),p,v28nm(p)):a==="bromear"?v33G(v33Pick("albb_"+st,RL),p,v28nm(p)):(o==="no"?v33G(v33Pick("albc_"+st,RL),p,v28nm(p)):"");
+      const T3=v33T();(T3.ligs=T3.ligs||[]).push({nm:v28nm(p),st,a,q:"(liga ALBA)",ts:Date.now(),alba:1});T3.last={ic:S_.ic,nm:v28nm(p),alba:chosen||"(Intentas ligar)",re:re+` (${v33StyN(st,p)})`,k:"albalig",a};v33Show();
+      v33Log(S_.ic,`${v28nm(p)} (${v33StyN(st,p)}) reacciona: ${re}`);}}catch(e){console.error(e);}
+  return v;};}
+
+// ---------- (6) Chistes, anécdotas y confesiones ----------
+function v33HistAsk(x,k){x=x||v33Main();if(!x)return;const T=v33T(),p=x.p,nm=v28nm(p),F=v33R(),kids=v28Kids();
+  k=k||F.histK||T.histK||wpick([["chiste",trip.r.v33f?5:4],["anecdota",4],["confesion",trip.r.v33f?4:2.5]]);T.histK=null;if(kids&&k==="confesion")k="anecdota";
+  const H=V33_HIST[k],it=v33Pick("h_"+k,H.L),txt=v33G(it[0],p,nm),tag=v33G(it[1],p,nm);T.lastAsk=Date.now();T.hN++;
+  v27Ask({k:"v33hist",vcat:"v33",ic:H.ic,title:`${nm} te cuenta ${H.n}`,body:`<div class="v26q">«${esc(txt)}»</div><div class="sub">${H.ic} ¿Cómo reaccionas? ${esc(nm)} responderá según lo que hagas. <span class="simtag">simulado</span></div>`,
+    opts:V33_HOPT[k],snd:"v33hist",voz:`${nm} te cuenta ${H.n}. ${txt}`,trip:true,pkey:x.P.key,on:a=>v33HistAns(x,k,txt,tag,a)});}
+function v33HistAns(x,k,txt,tag,a){if(a==="ign"||!V33_HALBA[k][a])a="tema";const p=x.p,nm=v28nm(p),T=v33T(),mol=p.rx==="molesta",F=v33R();
+  const al=v33G(v33Pick(`ha_${k}_${a}`,V33_HALBA[k][a]),p,nm);
+  const re=v33G(a==="pos"?v33Pick("hr_pos_"+k,V33_HRESP.pos[k]):a==="neg"?v33Pick("hr_neg_"+(mol?"m":"r"),V33_HRESP.neg[mol?"molesta":"respeta"]):v33Pick("hr_tema",V33_HRESP.tema),p,nm);
+  const w=a==="pos"?(k==="confesion"?.12:.09):a==="neg"?(mol?-.14:-.04):0;
+  if(w)v26Eff(x.P.key,w,a==="pos"?(k==="chiste"?"se rió con mis chistes, majísima":k==="confesion"?"me escuchó con mucho cariño":"me escuchó con interés"):mol?"no le hizo ninguna gracia lo que le conté":"",a==="pos"?.03:0);
+  try{if(a==="pos")v28IntAdd(k==="anecdota"?.5:1,k==="confesion"?"te cuenta algo personal":"os reís juntos");else v28IntAdd(-1,a==="neg"?"no le ríes la gracia":"cambias de tema");}catch(e){}
+  T.hist.push({k,tag,a,nm,ts:Date.now()});if(T.hist.length>6)T.hist.shift();T.last={ic:V33_HIST[k].ic,nm,alba:al,re,k:"hist",a};v33Show();
+  v33Log(V33_HIST[k].ic,`${nm} te cuenta ${V33_HIST[k].n} (${tag}) · Tú: «${al}» · ${re}`);
+  if(k==="confesion"&&a==="pos")try{v29Note(`${nm} me hizo una confesión durante el viaje (${tag}). Le escuché y le apoyé.`);}catch(e){}
+  toast(`${V33_HIST[k].ic} ${re.length>110?re.slice(0,108)+"…":re}`);v33say(`${drvVoz()}: ${al}. ${re}`,"v33hist");
+  if(a==="pos"&&T.hN<(F.hMax||2)&&(F.hAgain!=null?F.hAgain:Math.random()<.5))T.hAt=Date.now()+(F.hGap!=null?F.hGap*1000:rnd(90,220)*1000);S.trip=trip;save();}
+
+// ---------- (5) Clientes habituales que recuerdan la última vez ----------
+function v33MemOf(p){if(!V33on("memoria")||!p||!p.regId)return null;const F=v33R();if(F.mem)return F.mem;let g=null;try{g=regGet(p.regId);}catch(e){}if(!g)return null;
+  if(g.v33mem&&g.v33mem.k)return g.v33mem;const m=g.mem;if(m&&m.topics&&m.topics.length)return {k:"tema",tag:m.topics[m.topics.length-1],ts:m.at||(g.last&&g.last.ts)||Date.now()};return null;}
+function v33Narr(m,p){const t=m.tag||"",R={chiste:{pos:" y te reíste mucho",neg:" y no te hizo gracia",tema:" y cambiaste de tema"},anecdota:{pos:" y te encantó",neg:" y te aburrió un poco",tema:" y cambiaste de tema"},
+  confesion:{pos:" y le apoyaste",neg:" y le cortaste",tema:" y cambiaste de tema"},ligue:{seguir:" y le seguiste el juego",bromear:" y le contestaste con humor",cortar:" y lo cortaste con educación"}};
+  if(m.k==="chiste")return `te contó el chiste ${t}${R.chiste[m.reac]||""}`;if(m.k==="anecdota")return `te contó ${t}${R.anecdota[m.reac]||""}`;
+  if(m.k==="confesion")return `te confesó ${t}${R.confesion[m.reac]||""}`;if(m.k==="ligue")return `intentó ligar contigo (en plan ${v33StyN(m.st,p)})${R.ligue[m.reac]||""}`;
+  return v33G(`hablasteis de ${t}`,p);}
+function v33MemAsk(){const x=v33Main();if(!x)return;const p=x.p;let m=v33MemOf(p);if(!m)return;if(m.k==="ligue"&&v28Kids())m={k:"tema",tag:"el trabajo y los horarios",ts:m.ts};
+  const T=v33T(),nm=v28nm(p);T.memDone=1;T.lastAsk=Date.now();T.mem=m;
+  const pool=m.k==="tema"?V33_MEM.tema.x:m.k==="ligue"?(V33_MEM.ligue[m.reac]||V33_MEM.ligue.bromear):V33_MEM[m.k][m.reac==="pos"?"pos":"neg"];
+  const line=v33G(String(v33Pick("mem_"+m.k+(m.reac||""),pool)).replace(/\{tag\}/g,m.tag||""),p,nm),narr=v33Narr(m,p);
+  v27Ask({k:"v33mem",vcat:"v33",ic:"🧠",title:`${nm} se acuerda de ti`,body:`<div class="v26q">«${esc(line)}»</div><div class="sub">🧠 Se acuerda de la última vez${m.ts?" ("+agoTxt(m.ts)+")":""}: ${esc(narr)}. <span class="simtag">simulado</span></div>`,
+    opts:V33_MEMOPT,snd:"v33mem",voz:`${nm} se acuerda de ti. ${line}`,trip:true,pkey:x.P.key,on:a=>v33MemAns(x,m,line,narr,a)});}
+function v33MemAns(x,m,line,narr,a){if(a==="ign")a="corta";const p=x.p,nm=v28nm(p),T=v33T(),F=v33R(),now=Date.now();
+  const re=v33G(v33Pick("memr_"+a,V33_MEMRESP[a]).replace(/\{narr\}/g,"que "+narr),p,nm);
+  if(a==="si"){v26Eff(x.P.key,.08,"se acordaba de mí, qué detalle",.03);try{v28IntAdd(m.k==="ligue"&&m.reac==="seguir"?2:1,"os acordáis de la última vez");}catch(e){}}
+  else if(a==="corta"&&p.rx==="molesta")v26Eff(x.P.key,-.04,"ni se acordaba de mí");
+  if(m.k==="ligue"){if(m.reac==="cortar"&&!p.v29rep)T.ligAt=0;else if(a!=="corta"&&!v28Kids()){p.flirt=true;T.ligAt=now+(F.ligAt!=null?F.ligAt*1000:rnd(40,100)*1000);}}
+  if((m.k==="chiste"||m.k==="anecdota"||m.k==="confesion")&&a!=="corta"&&V33on("historias")){T.histK=m.k==="confesion"?"anecdota":m.k;T.hAt=now+(F.hAt!=null?F.hAt*1000:rnd(40,100)*1000);}
+  T.last={ic:"🧠",nm,alba:{si:"¡Claro que me acuerdo!",nocae:"Uy, perdona, no caigo…",corta:"Hola, ¿qué tal?"}[a],re,k:"mem",a};v33Show();
+  v33Log("🧠",`${nm} se acuerda de la última vez (${narr}) · ${re}`);toast("🧠 "+(re.length>110?re.slice(0,108)+"…":re));v33say(re,"v33mem");S.trip=trip;save();}
+function v33MemBuild(T,per){const nm=v28nm(per),mine=x=>!x.nm||x.nm===nm;const h=(T.hist||[]).filter(mine),l=(T.ligs||[]).filter(mine);
+  if(h.length){const x=h[h.length-1];return {k:x.k,tag:x.tag,reac:x.a,ts:Date.now()};}
+  if(l.length){const x=l[l.length-1];return {k:"ligue",st:x.st,reac:x.a,ts:Date.now()};}
+  const tp=trip.v26&&trip.v26.topics&&trip.v26.topics.length?trip.v26.topics[trip.v26.topics.length-1]:null;return tp?{k:"tema",tag:tp,ts:Date.now()}:null;}
+{const _rr=regRecord;regRecord=function(per,kind,rate,status,r){const g=_rr.apply(this,arguments);
+  try{if(g&&kind==="pax"&&!V33off()&&V33on("memoria")&&trip&&trip.r===r&&trip.v33){const m=v33MemBuild(trip.v33,per);if(m)g.v33mem=m;}}catch(e){console.error(e);}return g;};}
+
+// ---------- (2) Más variedad en las conversaciones ----------
+{const _c=v26ConvEvent;v26ConvEvent=function(){const T=trip&&trip.v26,cur0=T&&T.cur;const v=_c.apply(this,arguments);
+  try{if(V33off()||!V33on("temas")||!trip||!trip.v26)return v;const T2=trip.v26;if(!T2.cur||T2.cur===cur0||!T2.topics.length)return v;
+    const t=T2.topics[T2.topics.length-1],sp=v33Main(),p=sp&&sp.p,phr=V33_TOPQ.get(t)||v33Pick("convg",V33_CONVG).replace(/\{t\}/g,t),q=v33G(phr,p,p&&v28nm(p));
+    T2.cur.t+=` · «${q}»`;T2.cur.q=q;const el=$("v26cv");if(el)el.innerHTML=esc(T2.cur.t)+' <span class="simtag">simulado</span>';}catch(e){console.error(e);}return v;};}
+
+// ---------- Tarjeta del viaje: etiquetas y lo último que se ha dicho ----------
+document.head.insertAdjacentHTML("beforeend",`<style>
+.v33cv{margin:4px 0;padding:6px 9px;border-radius:8px;background:#1d1620;border-left:3px solid #d85a9a;font-size:12.5px;line-height:1.35}
+.v33cv .a{color:#ffd1e8}.v33cv .r{color:#cfe3ff;display:block;margin-top:2px}
+.v26tag.v33fie{background:#2a1a33;border-color:#b36ad8}.v26tag.v33st{background:#2a1820;border-color:#d85a9a}.v26tag.v33m{background:#18242a;border-color:#4aa3df}
+#v26P.v26k-v33lig .v26box{border-color:#d85a9a;background:#22161e}#v26P.v26k-v33hist .v26box{border-color:#e0a040;background:#221d12}#v26P.v26k-v33mem .v26box{border-color:#4aa3df;background:#14202a}
+</style>`);
+function v33CvHTML(){const T=trip&&trip.v33,L=T&&T.last;if(!L)return "";
+  return `<div class="v33cv" id="v33cv">${L.ic} ${L.alba?`<span class="a"><b>${esc(drvUp())}:</b> «${esc(L.alba)}»</span>`:""}<span class="r"><b>${esc(L.nm)}:</b> ${esc(L.re)}</span> <span class="simtag">simulado</span></div>`;}
+function v33Show(){const e=$("v33cv");if(e){e.outerHTML=v33CvHTML();return;}try{if(!animating&&trip)showTrip(false);}catch(e){}}
+{const _cx=ctxHTML;ctxHTML=function(r){let h=_cx.apply(this,arguments);if(V33off()||!r||r.svc==="paquete")return h;
+  try{const inTrip=trip&&trip.r===r,tags=[];
+    if(r.v33f&&V33on("fiesta"))tags.push(`<span class="v26tag v33fie" title="Cliente de fiesta (simulado): más hablador y atrevido, nada explícito">🎉 De fiesta ${r.v33f.noche?"(noche)":"(de día)"}: ${esc(r.v33f.why)}</span>`);
+    if(inTrip&&trip.phase===2&&r.per&&V33on("estilos")&&(r.per.flirt||r.v33f||(trip.v33&&trip.v33.ligN))){const st=v33Sty(r.per);tags.push(`<span class="v26tag v33st">${V33_STY[st].ic} Liga en plan ${esc(v33StyN(st,r.per))}</span>`);}
+    if(inTrip&&trip.v33&&trip.v33.mem)tags.push(`<span class="v26tag v33m">🧠 Se acuerda de la última vez</span>`);
+    if(tags.length){const t=tags.join("")+'<span class="simtag">simulado</span>';if(/class="v26tags"/.test(h))h=h.replace(/(<div class="v26tags"[^>]*>)/,"$1"+tags.join(""));else h+=`<div class="v26tags">${t}</div>`;}
+    if(inTrip&&trip.phase===2)h+=v33CvHTML();}catch(e){console.error(e);}
+  return h;};}
+{const _he=historyEntry;historyEntry=function(r,status,rate,ex){const v=_he.apply(this,arguments);try{const e=S.history[0],T=trip&&trip.r===r?trip.v33:null;
+  if(e&&!V33off()&&(r.v33f||(T&&(T.ligs.length||T.hist.length||T.mem))))e.v33={fie:r.v33f||null,ligs:T?T.ligs.map(x=>({st:x.st,a:x.a})):[],hist:T?T.hist.map(x=>({k:x.k,a:x.a,tag:x.tag})):[],mem:T&&T.mem?T.mem.k:null};}catch(err){console.error(err);}return v;};}
+
+// ---------- Pulso v33 (cada segundo, tiempo real) ----------
+function v33P2(T){const r=trip.r,now=Date.now(),F=v33R(),at=(k,a,b)=>now+(F[k]!=null?F[k]*1000:rnd(a,b)*1000);T.p2=now;const x=v33Main(),kids=v28Kids();
+  if(x&&v33MemOf(x.p))T.memAt=at("memAt",12,35);
+  if(x&&!kids&&V33on("respuestas")&&(x.p.flirt||r.v33f||x.p.v29rep)&&(F.lig||Math.random()<(r.v33f?.8:.65)))T.ligAt=at("ligAt",45,130);
+  if(x&&V33on("historias")){const pr={callado:.08,poco:.18,hablador:.35,muy:.5,pesado:.55}[x.p.conv||"poco"]||.2;if(F.hist||Math.random()<pr+(r.v33f?.2:0))T.hAt=at("hAt",60,200);}
+  if(r.v33f&&V33on("fiesta"))T.fiAt=at("fiAt",8,25);S.trip=trip;save();}
+function v33Tick(){if(V33off()||!trip||!trip.r||trip.r.svc==="paquete"||trip.phase!==2)return;const T=v33T(),now=Date.now();
+  if(!T.p2){v33P2(T);return;}
+  if(animating||(typeof v27Busy==="function"&&v27Busy())||(trip.ev&&trip.ev.cur)||(trip.inc&&trip.inc.cur!=null))return;
+  if(trip.v27&&trip.v27.asleep&&!trip.v27.woke)return;
+  if(V26C||V26Q.some(q=>q.trip))return;
+  if(T.fiAt&&now>=T.fiAt&&now-(T.fiLast||0)>8000){T.fiLast=now;return v33FieChat();}
+  if(!v33Free())return;
+  if(T.memAt&&now>=T.memAt){T.memAt=0;if(V33on("memoria"))return v33MemAsk();}
+  if(T.ligAt&&now>=T.ligAt){T.ligAt=0;if(V33on("respuestas"))return v33LigAsk();}
+  if(T.hAt&&now>=T.hAt){T.hAt=0;if(V33on("historias"))return v33HistAsk();}}
+setInterval(()=>{try{v33Tick();}catch(e){console.error(e);}},1000);
+
+// ---------- Ajustes ----------
+function syncV33UI(){if(!$("secV33"))return;const s=v33S();document.querySelectorAll("#secV33 input[data-v33k]").forEach(c=>c.checked=!!s[c.dataset.v33k]);}
+{const a=$("secV32")||$("secV31")||$("secV30");if(a&&!$("secV33")&&!V33off()){v33S();a.insertAdjacentHTML("afterend",`<div class="sec" id="secV33"><h2>Versión 33: ligoteo y conversaciones <span class="v29ver">v${APP_VER}</span></h2>
+  ${Object.keys(V33_LBL).map(k=>`<label><input type="checkbox" data-v33k="${k}"> ${V33_LBL[k]}</label>`).join("")}
+  <div class="sub">${V33_DATA.total} frases nuevas: ${V33_DATA.ligCliente} de clientes que ligan (${V33_DATA.estilos} estilos), ${V33_DATA.alba} de ${esc(drvUp())}, ${V33_DATA.reacCliente} reacciones, ${V33_DATA.historias} chistes/anécdotas/confesiones, ${V33_DATA.temas} temas nuevos y ${V33_DATA.fiestaTipos} tipos de fiesta. Todo simulado, sugerente y nunca explícito.</div></div>`);
+  document.querySelectorAll("#secV33 input[data-v33k]").forEach(c=>c.onchange=()=>{v33S()[c.dataset.v33k]=c.checked;save();toast(V33_LBL[c.dataset.v33k]+": "+(c.checked?"activado":"desactivado"));});}
+  try{syncV33UI();}catch(e){}}
+{const _se=syncEvUI;syncEvUI=function(){const v=_se.apply(this,arguments);try{syncV33UI();}catch(e){}return v;};}
+
+window.V33={S:v33S,on:V33on,R:v33R,T:v33T,G:v33G,pick:v33Pick,sty:v33Sty,styN:v33StyN,ligAsk:v33LigAsk,histAsk:v33HistAsk,memAsk:v33MemAsk,memOf:v33MemOf,fieChat:v33FieChat,reqFie:v33ReqFie,fieP:v33FieP,
+  STY:V33_STY,HIST:V33_HIST,data:V33_DATA,ver:"33.0"};
+
 
 </script>
 </body>
